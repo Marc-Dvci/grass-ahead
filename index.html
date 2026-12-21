@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grass Ahead: the Prairie grass season, forecast in June</title>
+<meta name="description" content="Grass Ahead forecasts how much grass each Prairie pasture will grow this season against normal, from mid-June. Tested forward on 22 seasons: on 1 July its error is 44% below a normal-season assumption and 34% below a weather-only forecast.">
+<meta property="og:title" content="Grass Ahead: the Prairie grass season, forecast in June">
+<meta property="og:description" content="Grass Ahead forecasts how much grass each Prairie pasture will grow this season against normal, from mid-June. Tested forward on 22 seasons: on 1 July its error is 44% below a normal-season assumption and 34% below a weather-only forecast.">
+<meta property="og:image" content="https://marc-dvci.github.io/grass-ahead/img/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#why">Skip the map</a>
+<header class="masthead">
+  <a class="brand" href="#top" aria-label="Grass Ahead, home">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><path d="M15 30c-.4-7.5-2.6-14.6-8.6-21.8 5.9 4.3 9.3 10.5 10.6 21.8z"/><path d="M17.2 30c.2-9.6 2.3-18.6 7.6-27.5-3.2 9.8-4.4 18.8-5.2 27.5z"/><path d="M13.2 30c-1.6-5.3-4.4-9.7-9.7-13.6 6.1 2.4 9.6 6.6 11.6 13.6z"/><path d="M19.6 30c1.8-4.8 4.6-8.6 9.6-11.6-4.4 3.8-6.6 7.6-7.7 11.6z"/></g></svg>
+    <span>Grass Ahead</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#why">Why early</a>
+    <a href="#season-2021">2021</a>
+    <a href="#ranch">Ranch</a>
+    <a href="#insurer">Insurer</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#method">Method</a>
+    <a href="#venture">Venture</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="Forecast replay">
+  <div id="map" class="map" role="img" aria-label="Map of Prairie pasture, 10 km cells coloured by forecast forage against normal"></div>
+  <noscript><img src="img/hero.jpg" alt="Prairie pasture on 1 July 2021, coloured by forecast forage against normal" style="width:100%;height:100%;object-fit:cover"></noscript>
+  <div class="scrim-top"></div>
+  <div class="scrim-bottom"></div>
+  <div class="hero-copy">
+    <h1>How much grass will this summer grow? <em>Asked in June</em>, answered across Prairie pasture.</h1>
+    <p class="lede for-ca">Grass Ahead forecasts how much grass every Prairie pasture will grow this season against normal, on 15 June, 1 July, 15 July and 1 August. It reads the satellite record of 1.8 million pasture pixels since 2000 with rain, soil water and heat, for 5,250 cells of 10 km. On 1 July 2021 it gave 3.2 million hectares a 50% or higher chance of a poor season. The first drought tax relief list came on 22 July.</p>
+    <p class="lede for-us">The same code on the US Northern Plains: 31.6 million hectares of pasture in Montana, the Dakotas, Wyoming and Nebraska. On 1 July its error is 56% below a normal season and 33% below weather alone. Research stations here clip and weigh the grass each year, and the forecast is <a href="#fig-clip">scored against them</a>.</p>
+    <p class="hero-links"><a href="?y=2021&amp;s=1">Replay 2021</a><a href="?y=2026&amp;s=1">2026, the latest season</a><a href="#evidence">See the tests</a></p>
+  </div>
+  <div class="regions" role="group" aria-label="Region"><button data-r="ca" aria-pressed="true">Canadian Prairies</button><button data-r="us" aria-pressed="false">US Northern Plains</button></div>
+  <div class="seasons" role="tablist" aria-label="Season"></div>
+  <div class="readout" aria-live="polite">
+    <div class="date"><span id="r-step">1 July</span> <span id="r-year">2021</span><small id="r-kind">forecast for the season</small></div>
+    <div class="stats">
+      <div class="stat"><b id="r-mean">88%</b><span>of normal forage, pasture-weighted</span></div>
+      <div class="stat vdry"><b id="r-low">3.2 M ha</b><span id="r-low-lab">of pasture with a 50% chance or more of a poor season</span></div>
+      <div class="stat dry"><b id="r-vlow">3.1 M ha</b><span id="r-vlow-lab">forecast under 85% of normal</span></div>
+      <div class="stat ltd"><b id="r-ltd">439</b><span id="r-ltd-lab">municipalities later on the drought tax relief list</span></div>
+    </div>
+  </div>
+  <div class="legend" data-mode="pct">
+    <div class="modes" role="group" aria-label="Map shows"><button data-m="pct" aria-pressed="true">Forage against normal</button><button data-m="poor" aria-pressed="false">Chance of a poor season</button></div>
+    <div class="ramp pct"><i></i></div>
+    <div class="ramp-labels pct"><span>30%</span><span>70%</span><span>100%</span><span>140%</span></div>
+    <div class="ramp poor"><i></i></div>
+    <div class="ramp-labels poor"><span>0%</span><span>30%</span><span>60%</span><span>90%</span></div>
+    <span class="pct">Season forage against normal, 10 km cells of stable pasture</span>
+    <span class="poor">Chance the season ends under 85% of normal</span>
+    <label><input type="checkbox" id="ltd-toggle" checked> Outline municipalities put on the drought tax relief list that year</label>
+  </div>
+  <div class="timeline">
+    <button id="play" class="play" aria-label="Play the season"><svg viewBox="0 0 24 24"><path class="i-play" d="M7 4.5v15l13-7.5z"/><g class="i-pause"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></g></svg></button>
+    <div class="steps" id="steps" aria-label="Forecast date"></div>
+  </div>
+  <div class="loading" id="loading"><span>Loading the pastures</span></div>
+  <div class="tip" id="tip" hidden></div>
+</section>
+
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Cell details">
+  <button class="close" id="drawer-close" aria-label="Close">×</button>
+  <div id="drawer-body"></div>
+</aside>
+
+<section class="sec" id="why" aria-labelledby="h-why">
+  <div class="wrap">
+    <p class="eyebrow">Why early</p>
+    <h2 id="h-why">Ranchers decide in June and July. The official picture of a dry year comes later.</h2>
+    <div class="body2"><p>Feeding and grazing make up 60 to 70% of cow-calf production costs in Western Canada. When a dry summer cuts the grass, a rancher can wean early, sell cull cows before the autumn rush, rent pasture or buy hay before prices climb. Each of these works best early. US modelling cited by the Grass-Cast team found that flexible stocking guided by accurate seasonal outlooks could raise ranch returns by 23 to 100%.</p><p>The public signals come later. Eight of the nine seasons from 2018 to 2026 had a drought list for the Livestock Tax Deferral. In seven of them Agriculture and Agri-Food Canada published the first one between 22 July and 14 September; in 2024 it came in June. Provincial pasture insurance settles on weather stations or soil moisture after the season. Grass-Cast, the US grassland forecast, stops at the border.</p><p>Grass Ahead puts a number on every pasture from mid-June: how much grass the season will grow against normal, the likely range, and the chance of a poor season.</p></div>
+    <div class="kpis"><div class="kpi"><b class="d">60–70%</b><span>of cow-calf production costs in Western Canada are feeding and grazing</span></div><div class="kpi"><b class="d">$348.4 M</b><span>Alberta hay and pasture insurance claims for the 2023 season (AFSC)</span></div><div class="kpi"><b class="d">$340 M</b><span>ceiling of the Canada-Alberta livestock feed assistance for the 2021 drought</span></div><div class="kpi"><b class="g">3–11 weeks</b><span>between the 1 July forecast and the first drought tax relief list, in the seasons it came after 1 July</span></div></div>
+  </div>
+</section>
+
+<section class="sec" id="season-2021" aria-labelledby="h-2021">
+  <div class="wrap">
+    <p class="eyebrow">Replay: 2021</p>
+    <h2 id="h-2021">2021: the forecast fell with the grass, weeks before the relief lists.</h2>
+    <div class="body2"><p>On 15 June 2021 the forecast for Saskatchewan pasture was 89% of normal. The pasture got 41% of its usual June rain, and the heat dome came at the turn of July. The forecast fell to 86% on 1 July, 82% on 15 July and 76% on 1 August; the season ended at 73%. Manitoba fell faster (81% on 1 July, 69% at the end), Alberta less (91%, 79%). Over all Prairie pasture the 1 July forecast was 88%; the season ended at 76%, a depth the forecast neared on 1 August (78%).</p><p>On 1 July, 3.2 million hectares of the pasture Grass Ahead tracks (33%) had a 50% chance or more of a poor season, and 99% of that area did end the season under 85% of normal. Across all the pasture, the average chance of a poor season was 41% on 1 July, three times the usual 12%; it rose to 53% on 15 July and 72% on 1 August, when 7.2 million hectares were flagged. 7.8 million hectares ended the season under 85%. For Saskatchewan, the 1 July range ran from 71% to 101%; the season ended at 73%. The first drought tax relief list came on 22 July 2021; Canada-Saskatchewan livestock drought aid was announced on 10 August.</p><p>Hay fell further than pasture: Statistics Canada's 2021 tame hay yield was 47% of the 2011-2020 average in Saskatchewan, 52% in Manitoba and 65% in Alberta, and Prairie hay production was 42% below 2020. Grass Ahead reports pasture growth; hay is the closest public record of it.</p></div>
+    <figure class="figure"><svg id="fig-2021" viewBox="0 0 960 330" role="img" aria-label="Forecast of 2021 pasture forage by province from 15 June to 1 August, and the season outcome"></svg>
+      <figcaption>Pasture-weighted forecast by issue date, 2021, with the season outcome as the last point. Right: Statistics Canada tame hay yield 2021 against its 2011-2020 average. Dashed line: first Livestock Tax Deferral list, 22 July 2021.</figcaption></figure>
+    <p><button class="replay" data-y="2021" data-s="1">Show 1 July 2021 on the map</button></p>
+  </div>
+</section>
+
+<section class="sec" id="ranch" aria-labelledby="h-ranch">
+  <div class="wrap">
+    <p class="eyebrow">Plan a herd</p>
+    <h2 id="h-ranch">For a ranch: how short the grass will be, and what closes the gap.</h2>
+    <div class="split">
+      <div><p>Click any pasture on the map and enter the herd. The planner turns the forecast into grass short, in animal unit months and tonnes of hay, then shows how much of it early culling and early weaning free, and how much hay is left to book at your price.</p><p>Of the pasture flagged on 1 July over 22 seasons (a 50% or higher chance of a poor season), 58% ended the season under 85% of normal, against 12% of all pasture in all seasons, and 90% ended below normal, against 34%. It ended at 82% of normal on average, and 10% grew a normal season or better. The 1 July flag caught 55% of the pasture that ended under 85%; the later dates catch more.</p><p>For 200 cow-calf pairs, 82% of normal is a shortfall of 234 animal unit months, or 97 tonnes of hay. Selling 20 cull cows on 1 July and weaning the calves on 1 September frees 244, which covers it; the weaned calves are sold or fed elsewhere. In 2021 the same arithmetic puts the shortfall of the 2.7 million cows on Prairie cow-calf operations at 1.8 million tonnes of hay (1.5 to 1.9 over the range of the forage scale). The forecast showed 50% of it on 1 July and 69% on 15 July.</p><p>Acting early has a price tag in the public record. Alberta slaughter cows brought more in July than in October-November in 19 of 21 years from 2005 to 2025, with a median autumn drop of 14%. In 2021 they went from $84 to $62 per hundredweight, about $300 on a 1,400 lb cow. The drop is about the same after a dry forecast (17%) and after the others (15%), so cull cows sold early on a false alarm usually still sold higher.</p><p>Hay is where a dry forecast shows in the price. USDA publishes hay prices by state for the US side of the map. After the driest quarter of the 1 July forecasts, hay cost 26% more than the season before on average; after the others it cost 1% less (105 state-seasons, 2005 to 2025; 90% interval of the gap 9 to 45 points). A forecast from weather alone finds the same link. In Alberta good hay went from $169 a ton in July 2021 to $240 in January 2022.</p></div>
+      <div class="planner demo"><p class="pl-where"></p><div id="planner-page"></div></div>
+    </div>
+    <div class="kpis"><div class="kpi"><b class="g">58%</b><span>of the pasture flagged on 1 July ended under 85% of normal, against 12% of all pasture; 90% ended below normal</span></div><div class="kpi"><b class="d">$300</b><span>more per 1,400 lb cull cow sold in July 2021 than in October-November</span></div><div class="kpi"><b class="d">+26%</b><span>hay price on the season before, after a dry 1 July forecast, against −1% after the others (US Northern Plains, 2005-2025)</span></div></div>
+  </div>
+</section>
+
+<section class="sec" id="insurer" aria-labelledby="h-insurer">
+  <div class="wrap">
+    <p class="eyebrow">Check an insurance index</p>
+    <h2 id="h-insurer">For an insurer: the grass beside the rain gauge.</h2>
+    <div class="body2"><p>Alberta's forage insurer, AFSC, collected $142.2 million in premiums on hay and pasture in 2025 and paid out $194.3 million. Its pasture claims settle on rain: what each weather station received from May to July or August, against its normal. A gauge cannot show the grass. Grass Ahead sets the two side by side at 258 stations.</p><p>Counting every station alike, 29% of what the index paid from 2006 to 2025 went where the pasture around the station grew normally or better, against its 2000-2026 average; it is 25% once the slow greening of the satellite record is taken out. In 2024, 90% of the stations paid, at 21% of the insured value on average, in a season when AFSC's own annual report puts hay production at 118% of normal.</p><p>The index seldom misses a poor season: of 599 station-seasons with pasture under 85% of normal, 94% were paid a quarter of the insured value or more. Had it paid only where the pasture also ended below normal, the average payment would have been 29% lower. The licence needs no change to the policy: it shows the insurer, each season, where rain and grass part ways, station by station. At 5 cents an insured acre, it costs Alberta 0.3% of its 2025 claims.</p></div>
+    <figure class="figure"><svg id="fig-gap" viewBox="0 0 960 330" role="img" aria-label="Average payment of Alberta's station rain index by season, 2006 to 2025, split by whether the pasture around the station grew normally"></svg>
+      <figcaption>Average payment rate of the rain index over 258 Alberta weather stations, % of insured value, by season. Payments: AFSC's payment history calculator, shortest option (May to July rain). Pasture: the finished season's satellite record within 30 km of the station, against its 2000-2026 average.</figcaption></figure>
+    <h3 style="margin-top:46px">An early reading of the whole bill</h3>
+    <div class="body2"><p>The forecast also reads the season's loss, hay included: a line from forecast grass to AFSC's loss, fitted each year on the earlier years only. Over 11 seasons it missed by 8.8 points of insured liability on 1 July and 7.1 on 15 July, against 13.0 for the average of past years. Rain alone does as well on 1 July (8.4 for a line fitted to gridded gauge rain) and less well on 15 July (7.8), so an insurer can read much of the July bill from its own gauges.</p><p>In 2021 the outlook gave 33%, about $145 million, and AFSC paid 35%, $156 million. It ran high in 2019 (41% against 24%) and low in the two years with the highest loss rates, 2015 (35% against 47%) and 2023 (34% against 54%); by 1 August it read them at 46% and 44%. Its largest miss was 2024: the outlook gave $26 million and AFSC paid $198 million.</p></div>
+    <figure class="figure"><svg id="fig-ins" viewBox="0 0 960 330" role="img" aria-label="Alberta hay and pasture insurance loss by season, forecast on 1 July and paid, 2015 to 2025"></svg>
+      <figcaption>AFSC hay and pasture insurance, claims as a share of insured liability. Each outlook uses only earlier seasons and starts in 2015, after the six on record (2008 to 2010 and 2012 to 2014; 2011 is missing from the series). Source: AFSC annual reports 2008-09 to 2025-26.</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec" id="evidence" aria-labelledby="h-evidence">
+  <div class="wrap">
+    <p class="eyebrow">Evidence</p>
+    <h2 id="h-evidence">Tested the way it would run: 22 seasons, each forecast only from the seasons before it.</h2>
+    <div class="body2"><p>For every season from 2005 to 2026, the model, the cell normals and the weather scenarios were fitted on earlier seasons only, and each forecast used only satellite and weather data from before its date: MODIS 16-day composites whose period ended at least four days before, rain to the day before, ERA5 soil water from six days before. That is 115,500 cell-seasons per forecast date. The 2026 season is complete, with composites to 28 August.</p><p>Errors are in points of forage against normal. Three baselines run on the same cells: a normal season, the season so far carried forward, and the same model fed weather alone, with no satellite record. The gain holds in the six driest seasons (2009, 2015, 2018, 2019, 2021 and 2023): on 1 July, 9.3 points of error against 14.0 for a normal season and 12.3 for weather alone.</p><p>Season by season and cell by cell, the 1 July forecast beat the normal-season assumption in 20 of 22 years and weather alone in 19. It lost to a normal season in 2017 and 2025: in 2025 it gave 95% on 1 July and the pasture grew 110%. The Prairie-wide average was too dry in 2009 (83% against 92%) and 2019 (86% against 94%). <a href="data/seasons_1july.csv" download>All 22 seasons (CSV)</a></p></div>
+    <div class="kpis"><div class="kpi"><b class="g">44%</b><span>less error on 1 July than assuming a normal season (9.2 vs 16.3 points; 90% interval 36 to 50%)</span></div><div class="kpi"><b class="g">24%</b><span>less error than carrying the season so far forward (12.1 points; 90% interval 12 to 34%)</span></div><div class="kpi"><b class="g">34%</b><span>less error than the same forecast built on rain, soil water and heat alone (14.0 points; 90% interval 26 to 42%)</span></div><div class="kpi"><b class="">78%–80%</b><span>of outcomes fell inside the 80% range, at every forecast date</span></div></div>
+    <figure class="figure"><svg id="fig-skill" viewBox="0 0 960 360" role="img" aria-label="Forecast error by issue date for a normal-season assumption, the season so far carried forward, weather only, and Grass Ahead"></svg>
+      <figcaption>Mean absolute error of the season forecast, cells of 10 km weighted by pasture area, 2005-2026. Every forecast was made from earlier seasons only.</figcaption></figure>
+    <table class="t"><thead><tr><th>Forecast date</th><th>Normal season</th><th>Season so far</th><th>Weather only</th><th>Grass Ahead</th><th>Gain vs normal</th><th>Poor-season skill</th></tr></thead><tbody><tr><td>15 June</td><td>16.3</td><td>15.9</td><td>15.7</td><td><b>12.1</b></td><td>26%</td><td>19%</td></tr><tr><td>1 July</td><td>16.3</td><td>12.1</td><td>14.0</td><td><b>9.2</b></td><td>44%</td><td>32%</td></tr><tr><td>15 July</td><td>16.3</td><td>8.8</td><td>13.5</td><td><b>7.0</b></td><td>57%</td><td>54%</td></tr><tr><td>1 August</td><td>16.3</td><td>5.5</td><td>13.1</td><td><b>3.8</b></td><td>77%</td><td>76%</td></tr></tbody></table><p class="note" style="font-size:13px;color:var(--text-3)">Error in forage points. Weather only: the same model and scenarios fed rain, ERA5 soil water and heat, no satellite record. Poor-season skill: Brier skill of the chance of a season under 85% of normal, against the frequency of such seasons before.</p>
+    <figure class="figure"><svg id="fig-years" viewBox="0 0 960 300" role="img" aria-label="Prairie-wide forecast on 1 July and season outcome for each season 2005-2026"></svg>
+      <figcaption>Pasture-weighted Prairie average, % of normal forage. Numbers above the axis: municipalities on that year's Livestock Tax Deferral list (lists parsed from 2018), including those with too little tracked pasture for the test below.</figcaption></figure>
+    <h3 style="margin-top:40px">Against records the model never saw</h3><p>The satellite index is what the model learns from, so the forecast is also scored on public records that come from elsewhere, starting with grass cut and weighed. On four of the five, the 1 July forecast ranks seasons and places better than weather alone or the season so far; on US county hay it does as well as weather alone. The last column resamples whole seasons: an interval above zero is a clear lead, one that crosses zero could be chance. On 1 July the lead on weather alone is clear on the relief lists; by 1 August it is clear on the insurance payments and the weighed grass too.</p><table class="t rec"><thead><tr><th>1 July forecast scored against</th><th>Season so far</th><th>Weather only</th><th>Grass Ahead</th><th>Lead on weather, 90% interval</th></tr></thead><tbody><tr><td>Grass clipped and weighed at four US research stations, 2005-2018: rank correlation over 43 station-seasons</td><td>0.61</td><td>0.60</td><td><b>0.69</b></td><td>−0.05 to 0.27</td></tr><tr><td>Drought tax relief lists, 2018-2025: ROC AUC over 3,104 municipality-seasons (59% listed)</td><td>0.69</td><td>0.54</td><td><b>0.74</b></td><td>0.12 to 0.26</td></tr><tr><td>Alberta pasture insurance, 2006-2025: ROC AUC for a heavy payment (50% or more) over 5,160 station-seasons</td><td>0.74</td><td>0.79</td><td><b>0.82</b></td><td>−0.01 to 0.09</td></tr><tr><td>Statistics Canada tame hay yields: correlation over 66 province-seasons</td><td>0.64</td><td>0.62</td><td><b>0.74</b></td><td>−0.03 to 0.26</td></tr><tr><td>US county hay yields, five Northern Plains states, 2005-2025: ROC AUC for a poor hay season over 2,335 county-seasons</td><td>0.72</td><td>0.79</td><td><b>0.79</b></td><td>−0.02 to 0.04</td></tr></tbody></table>
+    <div class="split clip">
+      <div><h3>Against grass cut and weighed</h3><p>I found no open dataset of grass clipped every year on Prairie pasture. Across the border, research stations clip, dry and weigh it, and the same code runs there. The four stations of the public Grass-Cast Database with eight or more seasons since 2005 in Montana, Wyoming and Nebraska give 43 station-seasons; their records end between 2015 and 2018.</p><p>The finished season's satellite record follows the weighed grass with a rank correlation of 0.80, and separates the 15 poor seasons from the others with ROC AUC 0.95. The 1 July forecast reaches 0.69, against 0.60 for weather alone and 0.61 for the season so far; the 1 August forecast 0.83, against 0.61 and 0.79. Over this many seasons the lead on weather alone could be chance on 1 July and is clear on 1 August. Each value is relative to its own station or cell, and within each station the 1 July forecast ranks the seasons better than weather alone, with correlations from 0.41 to 0.92.</p></div>
+      <figure class="figure"><svg id="fig-clip" viewBox="0 0 560 450" role="img" aria-label="Grass clipped and weighed at four US research stations against the forecast issued on 1 July"></svg>
+        <figcaption>Each dot is one station and season: the 1 July forecast for its 10 km cell against the dry weight of the grass clipped there, % of the station's own mean. Clipping data: Grass-Cast Database, USDA Ag Data Commons.</figcaption></figure>
+    </div>
+    <div class="cols">
+      <div><h3 style="margin-top:30px">Against the drought tax relief lists</h3><p>Agriculture and Agri-Food Canada lists the municipalities where drought cut forage, for tax relief to ranchers who sell part of their herd. The test covers the 388 municipalities with at least 11 km² of tracked pasture over 2018-2025: 3,104 municipality-seasons, 59% of them on a list. The 2026 list can still grow, so it is left out. The listed ones had lower 1 July forecasts than the others (ROC AUC 0.74; the season-end satellite index itself scores 0.80). A 30% chance of a poor season on 1 July flagged 43% of the listed municipality-seasons, and 80% of its flags were on the lists. Municipalities with less pasture appear on the map but are left out of the test. Even the season-end satellite record, flagging as many, catches 48%: the lists also take in neighbouring regions and draw on the wider indicators of the Canadian Drought Monitor.</p><h3 style="margin-top:30px">Against Statistics Canada hay yields</h3><p>Pasture yields are not published. The nearest public record is the tame hay yield by province. Over 66 province-seasons, the season index tracks hay yields against their previous ten seasons with r 0.80, and the 1 July forecast with r 0.74. The same record sets the scale: one point of index is 1.65 points of hay yield. The scale changes neither the correlations nor the AUC. Refitted without any one season it stays between 1.40 and 1.78, and 89% to 92% of the pasture flagged on 1 July still ended below normal.</p><h3 style="margin-top:30px">With the pasture map of 2012 alone</h3><p>The pasture map uses the crop inventories of 2012, 2020 and 2024, and a map that knows later years could favour the forecast. Drawn from 2012 alone and scored on 2013 to 2026, the 1 July forecast has 36% less error than a normal season, against 38% with the published map on the same seasons: knowing the later maps is worth about two points. The gain also depends on the period: 51% over 2005 to 2012, when the normal rested on few seasons, and 38% over 2013 to 2026, for 44% over all 22 seasons.</p></div>
+      <div><h3 style="margin-top:30px">Against Alberta's insurance payments</h3><p>AFSC publishes what its pasture insurance paid at each weather station since 2006. The test covers 258 stations with tracked pasture within 30 km, 5,160 station-seasons, 21% of them with a heavy payment. On 1 July the gain over weather alone is within the spread between seasons (90% interval −0.01 to 0.09); by 1 August it is clear: ROC AUC 0.91, against 0.81 for weather alone.</p><p>The harder test is the index itself. Its shortest option weighs May, June and July rain 40/40/20, so most of it has fallen by 1 July. Rebuilt from gridded gauge rain, with average rain for the weeks to come, it scores 0.83 on 1 July, level with the forecast (0.82); the two together reach 0.86. The forecast is ahead on 15 July (0.87 against 0.84) and on 1 August (0.91 against 0.85). AFSC's own gauges are finer than the gridded rain.</p><h3 style="margin-top:30px">The same code on the US Northern Plains</h3><p>The same code runs on 31.6 million hectares of pasture in Montana, the Dakotas, Wyoming and Nebraska, 9,254 cells. On 1 July its error is 56% below a normal season and 33% below weather alone.</p><p>USDA surveys hay yield there county by county. A poor hay season is one under 85% of the county's previous ten. Over 2,335 county-seasons in 190 counties, the 1 July forecast separates them with ROC AUC 0.79, as well as weather alone (0.79) and better than the season so far (0.72). The finished season's satellite record scores 0.82, so the 1 July forecast already comes close to what the season-end satellite record says about hay.</p><p>Grass-Cast, the grassland forecast of USDA and its university partners, keeps its past forecasts online. On the 249 county-seasons from 2017 to 2024 that have both forecasts and a hay yield, most of them in 2017 and 2018, Grass Ahead's 1 July forecast scores ROC AUC 0.75. Grass-Cast's last issue up to 1 July scores 0.72 (90% interval of the lead 0.01 to 0.06) and its next one, one to two weeks later, 0.74.</p><p><button class="replay" data-r="us" data-y="2021" data-s="1">Show the US Northern Plains on the map</button></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="method" aria-labelledby="h-method">
+  <div class="wrap">
+    <p class="eyebrow">Method</p>
+    <h2 id="h-method">Public satellite and weather records, read for pasture only, and a forecast tested forward.</h2>
+    <ol class="steps-list"><li><strong>Find the pasture that stays pasture.</strong> The AAFC Annual Crop Inventory (30 m) for 2012, 2020 and 2024 marks grassland and pasture. A MODIS pixel (5.4 ha: the nominal 250 m pixel measures 231.7 m on the MODIS grid) counts when it is at least 60% pasture in all three years: 1.8 million pixels, 96,525 km², grouped into 5,250 cells of 10 km. A cell needs at least 20 of these pixels, about 110 ha; half of them hold 880 ha or more, and the forecast describes that pasture. Alberta holds 50% of this pasture, Saskatchewan 44%, Manitoba 6%. The same pasture map serves every season.</li><li><strong>Read the season.</strong> NASA's MODIS 16-day vegetation index for every pixel since 2000, averaged over the reliable pixels of each cell. The season index adds up the composites from 9 May to 28 August.</li><li><strong>Add the weather.</strong> NOAA's gauge-based daily rain, ERA5 soil water in three layers and daily heat, winter precipitation, and the previous season's growth.</li><li><strong>Forecast the rest of the season.</strong> A gradient-boosted model, trained on earlier seasons, is run once for each earlier season's rest-of-season rain and heat at that cell. The middle of those runs is the forecast; their spread, widened by the model's own past errors, is the range.</li><li><strong>Speak in forage.</strong> Statistics Canada hay yields convert the index to forage against normal (one point of index = 1.65 points of forage). A poor season is one under 85% of normal forage.</li><li><strong>Publish on fixed dates.</strong> 15 June, 1 July, 15 July and 1 August, each with only the data published by then.</li></ol>
+    <p>Every input is archived back to 2000, so each forecast date can be replayed with the data of its time. For the 2027 season the composites will be built from NASA's near-real-time daily surface reflectance (LANCE), available within a day of each pass, and VIIRS, which carries the MODIS record forward, will be processed the same way.</p>
+  </div>
+</section>
+
+<section class="sec" id="venture" aria-labelledby="h-venture">
+  <div class="wrap">
+    <p class="eyebrow">Venture</p>
+    <h2 id="h-venture">A forage forecast for the people who carry grassland drought risk.</h2>
+    <div class="body2"><p>Pasture insurers carry much of the drought bill, so they buy first. Alberta's hay and pasture premium reached $142.2 million in 2025, eight times 2015, on 11.0 million acres. Saskatchewan replaced its rain-based forage insurance with a satellite soil-moisture index in 2026, settled on townships of 10 km by 10 km, and insured acres went from about 3 to about 3.8 million. The US program for pasture, rangeland and forage settles on a rainfall index and collected US$1.46 billion in 2025 on 298 million acres.</p><p>Ranchers see the map and the replay of past seasons free. In season they pay for alerts and herd plans on the pastures they register, through their associations. Lenders to cow-calf operations use the same forecast to see drought exposure while there is still time to adjust credit. Governments get earlier, measured evidence for drought designations.</p><p>The inputs are free public data and the whole Prairie forecast runs on one desktop computer, so one forecast run serves every customer. At my assumed price, Alberta and Saskatchewan together are a $740,000 licence a year, against about $600,000 for a team of four. With Alberta alone, alerts on 50,000 cows, 1.5% of the Canadian beef herd, make up the difference.</p><p>The code, the calibrations, the fitted models and the pixel-level pasture record are kept as trade secrets. I invented and built Grass Ahead. A Calgary company formed with Carrot, led by a CEO Carrot recruits, would take it to insurers, lenders and ranchers, and I would support it as technical expert, from the transfer of the system through its first live seasons.</p></div>
+    <table class="t"><thead><tr><th>Customer</th><th>Price, my assumption</th><th>What it buys</th><th>Whole market at that price</th></tr></thead><tbody><tr><td>Pasture insurers</td><td>5 cents per insured acre a year: $550,000 for Alberta, 0.4% of its premium, and $190,000 for Saskatchewan</td><td>The grass beside the rain index at every station: counting stations alike, 29% of what Alberta's index paid went where the pasture grew normally or better. An early reading of the bill in July</td><td>Alberta and Saskatchewan $0.74 M, US program US$14.9 M a year</td></tr><tr><td>Ranchers</td><td>$1 per cow a season: $200 for 200 cows</td><td>In 2021, 20 cull cows sold in July and not in autumn brought $6,000 more</td><td>Canada $3.4 M, US$27.6 M a year in the United States</td></tr><tr><td>Lenders and governments</td><td>$60,000 a year per organisation</td><td>Drought exposure by region in July, with a public track record</td><td>Counted as upside</td></tr></tbody></table><p class="note" style="font-size:13px;color:var(--text-3)">Acres: AFSC, 2025 (hay and pasture, the book the outlook is fitted on), Saskatchewan Crop Insurance Corporation, 2026, and USDA Risk Management Agency, 2025. Cows: Statistics Canada and USDA, whole countries, 1 January 2026. The forecast covers the Prairies today, with 2.7 million beef cows on cow-calf operations in July 2021. The prices are assumptions to test with the first customers. At these prices the whole market is about $4 million a year in Canada and US$43 million in the United States. Dollars are Canadian unless marked US$.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><p>Grass Ahead, a prototype by Marc Donovici for the Carrot Ventures x XPRIZE Canada Hub challenge. Data: NASA MODIS MOD13Q1 v6.1 (Microsoft Planetary Computer; ORNL DAAC), AAFC Annual Crop Inventory, NOAA CPC Unified Gauge-Based Precipitation, Copernicus ERA5 (ARCO-ERA5, Google Cloud public datasets), Statistics Canada tables 32-10-0359-01, 32-10-0077-01 and 32-10-0130-01 and boundary files, AAFC Livestock Tax Deferral lists, AFSC annual reports, weather station normals and Moisture Deficiency Insurance payment history, USDA NASS county hay yields, state hay prices (Crop Values) and Cropland Data Layer, Grass-Cast Database (USDA Ag Data Commons, doi 10.15482/USDA.ADC/1521120, CC BY 4.0), Grass-Cast forecast archive (grasscast.unl.edu), US Census Bureau county boundaries. Map data: Natural Earth. Back-test forecasts use only satellite and weather data from before each forecast date.</p></div>
+</footer>
+<script src="lib/d3.min.js"></script>
+<script src="lib/deck.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

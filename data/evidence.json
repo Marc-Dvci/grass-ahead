@@ -1,0 +1,653 @@
+{
+"skill": [
+{
+"label": "15 June",
+"fc": 12.1,
+"clim": 16.3,
+"persist": 15.9,
+"weather": 15.7
+},
+{
+"label": "1 July",
+"fc": 9.2,
+"clim": 16.3,
+"persist": 12.1,
+"weather": 14.0
+},
+{
+"label": "15 July",
+"fc": 7.0,
+"clim": 16.3,
+"persist": 8.8,
+"weather": 13.5
+},
+{
+"label": "1 August",
+"fc": 3.8,
+"clim": 16.3,
+"persist": 5.5,
+"weather": 13.1
+}
+],
+"years": [
+{
+"year": 2005,
+"fc": 110,
+"obs": 119,
+"ltd": 0
+},
+{
+"year": 2006,
+"fc": 114,
+"obs": 116,
+"ltd": 0
+},
+{
+"year": 2007,
+"fc": 115,
+"obs": 114,
+"ltd": 0
+},
+{
+"year": 2008,
+"fc": 100,
+"obs": 104,
+"ltd": 0
+},
+{
+"year": 2009,
+"fc": 83,
+"obs": 92,
+"ltd": 0
+},
+{
+"year": 2010,
+"fc": 118,
+"obs": 133,
+"ltd": 0
+},
+{
+"year": 2011,
+"fc": 120,
+"obs": 125,
+"ltd": 0
+},
+{
+"year": 2012,
+"fc": 113,
+"obs": 119,
+"ltd": 0
+},
+{
+"year": 2013,
+"fc": 110,
+"obs": 117,
+"ltd": 0
+},
+{
+"year": 2014,
+"fc": 104,
+"obs": 109,
+"ltd": 0
+},
+{
+"year": 2015,
+"fc": 92,
+"obs": 91,
+"ltd": 0
+},
+{
+"year": 2016,
+"fc": 114,
+"obs": 125,
+"ltd": 0
+},
+{
+"year": 2017,
+"fc": 107,
+"obs": 97,
+"ltd": 0
+},
+{
+"year": 2018,
+"fc": 94,
+"obs": 94,
+"ltd": 324
+},
+{
+"year": 2019,
+"fc": 86,
+"obs": 94,
+"ltd": 394
+},
+{
+"year": 2020,
+"fc": 101,
+"obs": 106,
+"ltd": 0
+},
+{
+"year": 2021,
+"fc": 88,
+"obs": 76,
+"ltd": 439
+},
+{
+"year": 2022,
+"fc": 100,
+"obs": 99,
+"ltd": 188
+},
+{
+"year": 2023,
+"fc": 98,
+"obs": 88,
+"ltd": 288
+},
+{
+"year": 2024,
+"fc": 116,
+"obs": 111,
+"ltd": 123
+},
+{
+"year": 2025,
+"fc": 95,
+"obs": 110,
+"ltd": 281
+},
+{
+"year": 2026,
+"fc": 114,
+"obs": 121,
+"ltd": 12
+}
+],
+"s21": {
+"labels": [
+"15 Jun",
+"1 Jul",
+"15 Jul",
+"1 Aug",
+"Season end"
+],
+"series": [
+{
+"name": "Saskatchewan",
+"values": [
+89,
+86,
+82,
+76,
+73
+],
+"hay": 47
+},
+{
+"name": "Manitoba",
+"values": [
+88,
+81,
+76,
+70,
+69
+],
+"hay": 52
+},
+{
+"name": "Alberta",
+"values": [
+94,
+91,
+86,
+81,
+79
+],
+"hay": 65
+}
+],
+"ltd_x": 0.6029411764705882,
+"ltd_label": "First drought tax relief list, 22 July"
+},
+"clip": [
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2005,
+"fc": 124,
+"clip": 125
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2006,
+"fc": 79,
+"clip": 68
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2007,
+"fc": 123,
+"clip": 99
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2008,
+"fc": 105,
+"clip": 126
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2009,
+"fc": 119,
+"clip": 142
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2010,
+"fc": 112,
+"clip": 132
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2011,
+"fc": 105,
+"clip": 108
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2012,
+"fc": 89,
+"clip": 69
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2013,
+"fc": 94,
+"clip": 105
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2014,
+"fc": 89,
+"clip": 105
+},
+{
+"st": "Barta Brothers Ranch, Nebraska",
+"year": 2015,
+"fc": 109,
+"clip": 155
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2005,
+"fc": 127,
+"clip": 83
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2006,
+"fc": 87,
+"clip": 64
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2007,
+"fc": 116,
+"clip": 89
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2008,
+"fc": 105,
+"clip": 88
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2009,
+"fc": 131,
+"clip": 93
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2010,
+"fc": 111,
+"clip": 110
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2011,
+"fc": 104,
+"clip": 113
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2012,
+"fc": 84,
+"clip": 63
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2013,
+"fc": 99,
+"clip": 92
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2014,
+"fc": 114,
+"clip": 73
+},
+{
+"st": "Gudmundsen, Nebraska",
+"year": 2015,
+"fc": 117,
+"clip": 266
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2005,
+"fc": 133,
+"clip": 133
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2006,
+"fc": 72,
+"clip": 56
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2007,
+"fc": 113,
+"clip": 78
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2008,
+"fc": 111,
+"clip": 61
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2009,
+"fc": 145,
+"clip": 205
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2010,
+"fc": 127,
+"clip": 131
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2011,
+"fc": 118,
+"clip": 99
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2012,
+"fc": 69,
+"clip": 76
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2013,
+"fc": 86,
+"clip": 63
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2014,
+"fc": 137,
+"clip": 126
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2015,
+"fc": 139,
+"clip": 137
+},
+{
+"st": "Cheyenne, Wyoming",
+"year": 2016,
+"fc": 121,
+"clip": 95
+},
+{
+"st": "Miles City, Montana",
+"year": 2005,
+"fc": 136,
+"clip": 110
+},
+{
+"st": "Miles City, Montana",
+"year": 2006,
+"fc": 111,
+"clip": 74
+},
+{
+"st": "Miles City, Montana",
+"year": 2007,
+"fc": 138,
+"clip": 144
+},
+{
+"st": "Miles City, Montana",
+"year": 2008,
+"fc": 94,
+"clip": 84
+},
+{
+"st": "Miles City, Montana",
+"year": 2010,
+"fc": 127,
+"clip": 129
+},
+{
+"st": "Miles City, Montana",
+"year": 2012,
+"fc": 56,
+"clip": 43
+},
+{
+"st": "Miles City, Montana",
+"year": 2014,
+"fc": 129,
+"clip": 131
+},
+{
+"st": "Miles City, Montana",
+"year": 2016,
+"fc": 112,
+"clip": 83
+},
+{
+"st": "Miles City, Montana",
+"year": 2018,
+"fc": 152,
+"clip": 214
+}
+],
+"gap": [
+{
+"year": 2006,
+"dry": 4.7,
+"ok": 12.4
+},
+{
+"year": 2007,
+"dry": 18.5,
+"ok": 10.0
+},
+{
+"year": 2008,
+"dry": 10.7,
+"ok": 3.9
+},
+{
+"year": 2009,
+"dry": 61.3,
+"ok": 1.3
+},
+{
+"year": 2010,
+"dry": 5.6,
+"ok": 0.8
+},
+{
+"year": 2011,
+"dry": 0.0,
+"ok": 14.3
+},
+{
+"year": 2012,
+"dry": 1.0,
+"ok": 6.2
+},
+{
+"year": 2013,
+"dry": 0.2,
+"ok": 9.6
+},
+{
+"year": 2014,
+"dry": 6.8,
+"ok": 11.9
+},
+{
+"year": 2015,
+"dry": 66.3,
+"ok": 5.6
+},
+{
+"year": 2016,
+"dry": 0.3,
+"ok": 8.1
+},
+{
+"year": 2017,
+"dry": 18.8,
+"ok": 8.2
+},
+{
+"year": 2018,
+"dry": 33.3,
+"ok": 11.6
+},
+{
+"year": 2019,
+"dry": 24.7,
+"ok": 12.1
+},
+{
+"year": 2020,
+"dry": 0.0,
+"ok": 3.4
+},
+{
+"year": 2021,
+"dry": 54.9,
+"ok": 1.0
+},
+{
+"year": 2022,
+"dry": 10.9,
+"ok": 10.8
+},
+{
+"year": 2023,
+"dry": 42.2,
+"ok": 3.4
+},
+{
+"year": 2024,
+"dry": 10.8,
+"ok": 10.5
+},
+{
+"year": 2025,
+"dry": 19.9,
+"ok": 12.8
+}
+],
+"ins": [
+{
+"year": 2015,
+"fc": 34.8,
+"paid": 47.2,
+"m": 60.8,
+"fm": 44.9
+},
+{
+"year": 2016,
+"fc": 5.0,
+"paid": 3.3,
+"m": 4.8,
+"fm": 7.4
+},
+{
+"year": 2017,
+"fc": 7.3,
+"paid": 17.2,
+"m": 30.9,
+"fm": 13.2
+},
+{
+"year": 2018,
+"fc": 33.8,
+"paid": 30.3,
+"m": 60.1,
+"fm": 67.0
+},
+{
+"year": 2019,
+"fc": 40.7,
+"paid": 23.9,
+"m": 58.2,
+"fm": 99.1
+},
+{
+"year": 2020,
+"fc": 12.2,
+"paid": 9.1,
+"m": 31.8,
+"fm": 42.4
+},
+{
+"year": 2021,
+"fc": 32.7,
+"paid": 35.0,
+"m": 155.6,
+"fm": 145.5
+},
+{
+"year": 2022,
+"fc": 23.1,
+"paid": 21.4,
+"m": 120.3,
+"fm": 129.4
+},
+{
+"year": 2023,
+"fc": 33.8,
+"paid": 54.2,
+"m": 348.4,
+"fm": 217.0
+},
+{
+"year": 2024,
+"fc": 3.4,
+"paid": 26.2,
+"m": 198.1,
+"fm": 25.8
+},
+{
+"year": 2025,
+"fc": 27.1,
+"paid": 29.4,
+"m": 194.3,
+"fm": 179.0
+}
+]
+}
