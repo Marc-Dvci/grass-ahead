@@ -297,10 +297,10 @@ body[data-region="us"] .for-ca, body[data-region="us"] .legend label.for-ca { di
   table.lead thead, table.rec thead { display: none; }
   table.lead tr { padding: 13px 0; border-bottom: 1px solid var(--rule); } table.lead td { border: 0; padding: 2px 0; } table.lead td:empty { display: none; }
   table.lead td:not(:first-child)::before { content: attr(data-h) ": "; color: var(--ink-3); }
-  table.rec tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  table.rec tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   table.rec td, table.num.rec td:not(:first-child) { border: 0; padding: 0; text-align: left; font-size: 17px; }
-  table.rec td:first-child, table.rec td:last-child { grid-column: 1 / -1; } table.rec td:last-child { font-size: 15px !important; }
-  table.rec td:not(:first-child)::before { content: attr(data-h); display: block; font-size: 13px; color: var(--ink-3); } table.rec td:last-child::before { display: inline !important; content: "Lead on weather: " !important; font-size: 15px !important; }
+  table.rec td:first-child { grid-column: 1 / -1; }
+  table.rec td:not(:first-child)::before { content: attr(data-h); display: block; font-size: 13px; color: var(--ink-3); }
   .fold table.num:not(.rec) { font-size: 13px; } .fold table.num:not(.rec) th { font-size: 11.5px; } .fold table.num:not(.rec) th:not(:first-child), .fold table.num:not(.rec) td:not(:first-child) { padding-left: 7px; }
   svg text { font-size: 12.5px; }
 }
@@ -317,3 +317,4 @@ body[data-region="us"] .for-ca, body[data-region="us"] .legend label.for-ca { di
 
 .sec table th { white-space: nowrap; }
 @media (max-width: 700px) { .sec table th { white-space: normal; } }
+.photo { display: block; width: 100%; height: auto; margin: 0 0 clamp(28px, 4vw, 52px); }

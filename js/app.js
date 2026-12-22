@@ -61,14 +61,20 @@ export function fcv(y, step, stat, i) {
 
 let deckgl;
 const sets = {};
-const BOX = { ca: [[-120.2, 48.6], [-95.2, 58.2]], us: [[-116.4, 39.9], [-95.2, 49.2]] };      // the pasture, with a margin
+const BOX = { ca: [[-120.5, 48.75], [-95.9, 56.9]], us: [[-114.6, 39.95], [-95.6, 49.15]] };      // the pasture, with a margin
 let view;
 function home(r) {
   const el = document.getElementById("map"), w = el.clientWidth, h = el.clientHeight, m = innerWidth <= 900;
-  const v = new deck.WebMercatorViewport({ width: w, height: h }).fitBounds(BOX[r], { padding: m ? 4 : { top: 40, bottom: 12, left: 12, right: 12 } });
+  const v = new deck.WebMercatorViewport({ width: w, height: h }).fitBounds(BOX[r], { padding: m ? { top: 4, bottom: 4, left: 14, right: 26 } : { top: 18, bottom: 8, left: 8, right: 58 } });
   return { longitude: v.longitude, latitude: v.latitude, zoom: v.zoom };
 }
-const shape = (grid) => { grid.n = grid.ha.length; grid.polys = grid.corners.map((c) => [[c[0], c[1]], [c[2], c[3]], [c[4], c[5]], [c[6], c[7]]]); return grid; };
+// cells that straddle the 49th parallel are cut on it: Canada keeps the north side (+1), the United States the south side (-1)
+const cut = (p, side) => {
+  const d = p.map((q) => side * (q[1] - 49)); if (d.every((v) => v >= 0)) return p;
+  const out = p.flatMap((q, i) => { const j = (i + 1) % p.length, t = d[i] / (d[i] - d[j]); return [...(d[i] >= 0 ? [q] : []), ...(d[i] * d[j] < 0 ? [[q[0] + t * (p[j][0] - q[0]), 49]] : [])]; });
+  return out.length > 2 ? out : p;
+};
+const shape = (grid, side) => { grid.n = grid.ha.length; grid.polys = grid.corners.map((c) => cut([[c[0], c[1]], [c[2], c[3]], [c[4], c[5]], [c[6], c[7]]], side)); return grid; };
 
 // the Canadian Prairies and the US Northern Plains share the code; each has its own cells, seasons and outlines
 export async function setRegion(r, fly = true) {
@@ -76,7 +82,7 @@ export async function setRegion(r, fly = true) {
   pause(); closeDrawer(); state.selected = -1; state.hover = -1;
   if (!sets[r]) {
     const [meta, grid, states] = await Promise.all([json("data/us/meta.json"), json("data/us/grid.json"), json("data/us/states.geojson")]);
-    sets[r] = { meta, grid: shape(grid), fc: {}, ndvi: {}, dir: "us/", base: { ...sets.ca.base, provinces: states } };
+    sets[r] = { meta, grid: shape(grid, -1), fc: {}, ndvi: {}, dir: "us/", base: { ...sets.ca.base, provinces: states } };
   }
   Object.assign(state, sets[r], { region: r });
   document.body.dataset.region = r;
@@ -96,7 +102,7 @@ async function main() {
     document.fonts.load("600 14px 'Libre Franklin'").catch(() => 0),
   ]);
   state.meta = meta; state.means = means;
-  state.grid = shape(grid); state.region = "ca"; state.dir = "";
+  state.grid = shape(grid, 1); state.region = "ca"; state.dir = "";
   state.base = { provinces, lakes, rivers, places, ccs };
   if (!meta.years.includes(state.year)) state.year = 2021;
   sets.ca = { meta, grid, fc: state.fc, ndvi: state.ndvi, dir: "", base: state.base };

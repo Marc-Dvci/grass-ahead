@@ -81,10 +81,12 @@ function calendar(lists) {
       svg.append("circle").attr("cx", X).attr("cy", at(2) + 13).attr("r", 6.5).attr("fill", RUST).attr("stroke", "#fff").attr("stroke-width", 2);
       svg.append("text").attr("x", X).attr("y", at(2) + (side > 0 ? 38 : -1)).attr("text-anchor", "middle").text(ph && late.some(([v]) => v === d) ? "" : ys.map((v) => v.year).sort().join(ph ? ", " : " and "));
     });
-    lab(3, "Pasture insurance settles");
-    const a = x(new Date(2025, 8, 1));
-    svg.append("rect").attr("x", a).attr("width", w - a).attr("y", at(3) + (ph ? 6 : 8)).attr("height", 26).attr("fill", "#f1ddd2");
-    svg.append("text").attr("x", a + 8).attr("y", at(3) + (ph ? 24 : 26)).text("After the season");
+    lab(3, "Insurance pays on rain of");                                                        // AFSC pays each month's rain in the second half of the next month
+    [[5, "May"], [6, "June"], [7, "July"], [8, "August"]].forEach(([m, t]) => {
+      const a = x(new Date(2025, m, 15)), b = x(new Date(2025, m, 30)), y = at(3) + (ph ? 6 : 8);
+      svg.append("rect").attr("x", a).attr("width", b - a).attr("y", y).attr("height", 26).attr("fill", "#f1ddd2");
+      svg.append("text").attr("x", (a + b) / 2).attr("y", y + 18).attr("text-anchor", "middle").text(ph ? t.slice(0, 3) : t);
+    });
   });
 }
 
@@ -127,7 +129,7 @@ function replay(s) {
 
 // share of perfect foresight's saving, by the cost of the step
 function value(v) {
-  let k = 1; const seg = document.getElementById("value-dates"), S = [["fc", "Grass Ahead", GREEN], ["persist", "Season so far", BLUE], ["wx", "Weather only", OCHRE]];
+  let k = 1; const seg = document.getElementById("value-dates"), S = [["fc", "Grass Ahead", GREEN], ["persist", "Season so far", BLUE], ["wx", "Best weather forecast", OCHRE]];
   const draw = (svg, w, h, node) => {
     const d = v.issues[k], M = { l: 48, r: 14, t: 66, b: 50 }, X = v.ratio.map((r) => 100 * r), n = X.findIndex((r) => r > 60), x = d3.scaleLinear().domain([0, 60]).range([M.l, w - M.r]), y = d3.scaleLinear().domain([-.5, 1]).range([h - M.b, M.t]);
     const clip = "cv" + Math.round(w); svg.append("clipPath").attr("id", clip).append("rect").attr("x", M.l).attr("y", M.t).attr("width", w - M.l - M.r).attr("height", h - M.t - M.b);

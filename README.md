@@ -9,7 +9,7 @@ Data: NASA MODIS MOD13Q1 v6.1 (Microsoft Planetary Computer; ORNL DAAC); AAFC An
 Government Licence - Canada); NOAA CPC Unified Gauge-Based Analysis of Daily Precipitation; ERA5 reanalysis
 (Copernicus Climate Change Service, ARCO-ERA5); Statistics Canada tables 32-10-0359-01, 32-10-0077-01 and 32-10-0130-01
 and 2021 census boundary files (Open Government Licence - Canada); AFSC annual reports and Moisture Deficiency Insurance
-payment history; USDA NASS county hay yields, Crop Values summaries and Cropland Data Layer; Grass-Cast Database, USDA Ag Data Commons (doi 10.15482/USDA.ADC/1521120, CC BY 4.0); Grass-Cast forecast archive (grasscast.unl.edu); US Census Bureau county boundaries; AAFC Livestock Tax Deferral prescribed regions; Natural Earth. Libraries: deck.gl
-and d3 (MIT and ISC licences).
+payment history; Government of Saskatchewan, 2026 Satellite Forage Insurance backgrounder; USDA NASS county hay yields, Crop Values summaries and Cropland Data Layer; Grass-Cast Database, USDA Ag Data Commons (doi 10.15482/USDA.ADC/1521120, CC BY 4.0); Grass-Cast forecast archive (grasscast.unl.edu); US Census Bureau county boundaries; AAFC Livestock Tax Deferral prescribed regions; Natural Earth. Libraries: deck.gl
+and d3 (MIT and ISC licences). Photograph: Damien Goodyear, "Bow River Cows 1", Wikimedia Commons, CC BY 2.0 (cropped).
 
 Built by Marc Donovici. All rights reserved for the site's own code and text.

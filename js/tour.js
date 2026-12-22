@@ -12,7 +12,8 @@ const near = () => { const g = state.grid; let b = 0, d = 1e9; for (let i = 0; i
 // hay, in tonnes: the shortfall at p% of normal, what the two early steps of 1 July cover, and what is left to book
 function hay(p) {
   const a = plan(p, 1, { cows: COWS, cull: choice.sell ? 100 * SOLD / COWS : 0, wean: choice.wean, hay: HAY });
-  return { short: tonnes(a.short), sell: tonnes(a.cull), wean: tonnes(a.wean), left: tonnes(a.left) };
+  const r = Math.round, sell = r(tonnes(a.cull));      // whole tonnes that add up on the screen
+  return { short: tonnes(a.short), sell, wean: r(tonnes(a.cull) + tonnes(a.wean)) - sell, left: tonnes(a.left) };
 }
 const moved = () => choice.sell || choice.wean;
 const place = () => state.meta.ccs[state.grid.ccs[cell]].name;
@@ -39,7 +40,7 @@ const STEPS = [
     text: () => {
       const c = prices.cow.Saskatchewan[2025], j = value.ratio.findIndex((r) => Math.abs(r - .2) < 1e-6), v = value.issues[1];
       return `${Math.abs(c[0] / c[1] - 1) < .02 ? "<p>Cull cows sold early that summer brought the same price as in the fall.</p>" : ""}
-        <p>Over ${state.meta.years.length} seasons, false alarms counted, acting on 1\u00a0July kept ${Math.round(100 * v.fc[j])}% of the best possible saving, for a step that costs a fifth of the loss it avoids. Weather alone kept ${Math.round(100 * v.wx[j])}%.</p>`;
+        <p>Over ${state.meta.years.length} seasons, false alarms counted, acting on 1\u00a0July kept ${Math.round(100 * v.fc[j])}% of the best possible saving, for a step that costs a fifth of the loss it avoids. The best weather forecast kept ${Math.round(100 * v.wx[j])}%.</p>`;
     } },
 ];
 
