@@ -13,6 +13,7 @@ export function plan(p, step, h = herd) {
   const left = Math.max(0, short - cull - wean), t = (a) => a * KG_AUM / 1000 / HAY_DM;
   return { need, short, sold, cull, wean, left, hayAll: t(short), hay: t(left) };
 }
+export const tonnes = (aum) => aum * KG_AUM / 1000 / HAY_DM;
 const n0 = (v) => Math.round(v).toLocaleString("en-CA"), usd = (v) => "$" + (Math.round(v / 100) * 100).toLocaleString("en-CA");
 
 export function mountPlanner(el, c) {   // c: { p, lo, step, year, prov, when }
@@ -20,7 +21,7 @@ export function mountPlanner(el, c) {   // c: { p, lo, step, year, prov, when }
     <div class="pl-in">
       <label>Cow-calf pairs<input type="number" data-k="cows" min="10" max="5000" step="10" value="${herd.cows}"></label>
       <label>Hay, ${c.us ? "Canadian $" : "$"} per tonne<input type="number" data-k="hay" min="50" max="600" step="5" value="${herd.hay}"></label>
-      <label class="wide">Cull cows sold now, not in autumn <output>${herd.cull}%</output><input type="range" data-k="cull" min="0" max="30" value="${herd.cull}"></label>
+      <label class="wide"><span class="row">Cull cows sold now <output>${herd.cull}%</output></span><input type="range" data-k="cull" min="0" max="30" value="${herd.cull}"></label>
       <label class="wide chk"><input type="checkbox" data-k="wean" ${herd.wean ? "checked" : ""}> Wean on 1 September, two months early</label>
     </div>
     <div class="pl-out" aria-live="polite"></div>`;
@@ -30,15 +31,15 @@ export function mountPlanner(el, c) {   // c: { p, lo, step, year, prov, when }
     const W = Math.max(a.short, 1), w = (v) => Math.min(100, 100 * v / W).toFixed(1) + "%";
     const gain = q && q[1] != null ? a.sold * CWT * (q[0] - q[1]) : null;
     out.innerHTML = a.short < 1
-      ? `<p class="pl-big"><b>No shortfall</b> forecast: the grass carries ${n0(herd.cows)} pairs to 31 October. At the low end of the range the herd is ${n0(b.short)} AUM short, ${n0(b.hayAll)} t of hay.</p>`
-      : `<p class="pl-big">Short <b>${n0(a.short)} AUM</b> of ${n0(a.need)}, worth <b>${n0(a.hayAll)} t</b> of hay or <b>${usd(a.hayAll * herd.hay)}</b></p>
+      ? `<p class="pl-big"><strong>No shortfall</strong>The grass carries ${n0(herd.cows)} pairs to 31 October. At the low end of the range the herd is short of ${n0(b.hayAll)} t of hay.</p>`
+      : `<p class="pl-big"><strong>Short of ${n0(a.hayAll)} t of hay, ${usd(a.hayAll * herd.hay)}</strong>${n0(a.short)} of the ${n0(a.need)} animal unit months the herd needs to 31 October</p>
       <div class="pl-bar" role="img" aria-label="Share of the shortfall covered by each step"><i class="c" style="width:${w(a.cull)}"></i><i class="w" style="width:${w(Math.min(a.wean, Math.max(0, a.short - a.cull)))}"></i><i class="h" style="width:${w(a.left)}"></i></div>
       <ul class="pl-list">
-        <li class="c">Sell ${n0(a.sold)} cull cows now: frees <b>${n0(a.cull)} AUM</b></li>
-        <li class="w">Wean early: frees <b>${n0(a.wean)} AUM</b></li>
-        <li class="h">Hay left to book: <b>${n0(a.hay)} t, ${usd(a.hay * herd.hay)}</b> (${n0(b.hay)} t at the low end of the range)</li>
+        <li class="c">Selling ${n0(a.sold)} cull cows with their calves now frees <b>${n0(a.cull)} AUM</b></li>
+        <li class="w">Weaning early frees <b>${n0(a.wean)} AUM</b></li>
+        <li class="h">Hay left to book <b>${n0(a.hay)} t, ${usd(a.hay * herd.hay)}</b></li>
       </ul>`;
-    if (gain != null && a.sold) out.innerHTML += `<p class="pl-price">${c.prov} cull cows brought $${q[0].toFixed(0)} per cwt in July ${c.year} and $${q[1].toFixed(0)} in October-November: ${gain >= 0 ? `<b>${usd(gain)}</b> more for these ${a.sold} cows in July` : `<b>${usd(-gain)}</b> less for these ${a.sold} cows in July`}.</p>`;
+    if (a.short >= 1) out.innerHTML += `<p class="pl-price">At the low end of the range, ${n0(b.hay)} t of hay to book.${gain != null && a.sold ? ` ${c.prov} cull cows brought $${q[0].toFixed(0)} per cwt in July ${c.year} and $${q[1].toFixed(0)} in October-November, ${usd(Math.abs(gain))} ${gain >= 0 ? "more" : "less"} for these ${a.sold} cows in July.` : ""}</p>`;
   };
   el.querySelectorAll("[data-k]").forEach((i) => i.addEventListener("input", () => {
     const v = i.type === "checkbox" ? i.checked : +i.value;
@@ -48,4 +49,4 @@ export function mountPlanner(el, c) {   // c: { p, lo, step, year, prov, when }
   }));
   loadPrices().then(draw).catch(draw);
 }
-export const PLAN_NOTE = "Grazing 1 June to 31 October; 1.3 animal units per pair; 354 kg of dry matter per AUM; a pair weaned early eats 30% less forage; 1,400 lb cull cows; hay at 85% dry matter. Default hay price: AFSC's 2026 replacement feed price, trucking included. Feed and weight of the early-weaned calves are for the ranch to add.";
+export const PLAN_NOTE = "Grazing 1 June to 31 October; 1.3 animal units per pair; cull cows leave with their calves; 354 kg of dry matter per AUM; a pair weaned early eats 30% less forage; 1,400 lb cull cows; hay at 85% dry matter. Default hay price: AFSC's 2026 replacement feed price, trucking included. Feed and weight of the early-weaned calves are for the ranch to add.";

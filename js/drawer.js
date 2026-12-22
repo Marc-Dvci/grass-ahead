@@ -1,4 +1,4 @@
-import { STEPS, STEP_LABEL, FINAL, colour, css, fcv, fmtHa, loadNdvi, setStep } from "./app.js";
+import { STEPS, STEP_LABEL, FINAL, fcv, fmtHa, loadNdvi, setStep } from "./app.js";
 import { mountPlanner, PLAN_NOTE } from "./planner.js";
 
 const COMP_DOY = [113, 129, 145, 161, 177, 193, 209, 225, 241];
@@ -7,7 +7,7 @@ const ISSUE_DOY = [166, 182, 196, 213, 244];
 const PUBLISHED = [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6, 7, 8]];
 
 const el = () => document.getElementById("drawer");
-export function closeDrawer() { el().classList.remove("open"); el().setAttribute("aria-hidden", "true"); }
+export function closeDrawer() { el().classList.remove("open"); el().inert = true; }
 
 export async function openCell(state, i) {
   const g = state.grid, m = state.meta, y = state.year, k = state.step;
@@ -17,26 +17,28 @@ export async function openCell(state, i) {
   const p = fcv(y, k, 0, i), lo = fcv(y, k, 1, i), hi = fcv(y, k, 2, i), rain = fcv(y, k, 3, i);
   const dry = fcv(y, k, 4, i), wet = fcv(y, k, 5, i), out = fcv(y, FINAL, 0, i), poor = fcv(y, k, 6, i);
   const body = document.getElementById("drawer-body");
+  const hay = m.hay && m.hay[y] && m.hay[y][g.ccs[i]], place = c.name;
   body.innerHTML = `
-    <p class="kicker">${c.pr} · ${g.lat[i].toFixed(2)}° N ${Math.abs(g.lon[i]).toFixed(2)}° W · ${fmtHa(g.ha[i])} of pasture</p>
     <h2>${c.name}</h2>
-    <div class="big">
-      <div><b style="color:${css(colour(p))}">${p >= 255 ? "–" : p + "%"}</b><span>${k === FINAL ? `of normal forage, season ${y}` : `of normal forage, forecast on ${STEP_LABEL[k]} ${y}`}</span></div>
-      ${k < FINAL ? `<div><b class="range">${lo}–${hi}%</b><span>likely range (8 seasons in 10)</span></div>` : ""}
-      ${k < FINAL && poor < 255 ? `<div><b class="range" style="color:${poor >= 50 ? "#e0542e" : poor >= 30 ? "#d9762a" : "#aeb5bd"}">${poor}%</b><span>chance of a poor season (under 85% of normal)</span></div>` : ""}
-    </div>
-    ${k < FINAL ? `<p class="scen">Rest of the season dry: <b>${dry}%</b> · usual: <b>${p}%</b> · wet: <b>${wet}%</b>. Rain since 1 April: <b>${rain >= 255 ? "–" : rain + "%"}</b> of normal.</p>` : ""}
+    <p class="sub">${c.pr}, ${fmtHa(g.ha[i])} of pasture in this 10 km cell</p>
+    <p class="mean"><b>${p >= 255 ? "–" : p + "%"}</b><span>of normal grass, ${k === FINAL ? `grown in ${y}` : `forecast on ${STEP_LABEL[k]} ${y}`}</span></p>
+    ${k < FINAL ? `<dl class="facts">
+      <div><dt>Likely range, 8 seasons in 10</dt><dd>${lo} to ${hi}%</dd></div>
+      ${poor < 255 ? `<div><dt>Chance of a poor season</dt><dd>${poor}%</dd></div>` : ""}
+      <div><dt>If the rest of the season is dry</dt><dd>${dry}%</dd></div>
+      <div><dt>If it is wet</dt><dd>${wet}%</dd></div>
+      <div><dt>Rain since 1 April, against normal</dt><dd>${rain >= 255 ? "–" : rain + "%"}</dd></div></dl>` : ""}
     <h3>${k === FINAL ? "Carrying capacity" : "Plan a herd on this grass"}</h3>
-    ${k === FINAL ? `<p class="cap">This season's grass carried about <b>${out}</b> cow-days for every 100 of a normal season.</p>` : `<div id="planner" class="planner"></div><p class="note">${PLAN_NOTE}${document.body.dataset.region === "us" ? " It is a Canadian price; enter your own." : ""}</p>`}
+    ${k === FINAL ? `<p>This season's grass carried about ${out} cow-days for every 100 of a normal season.</p>` : `<div id="planner"></div><details><summary>Rates used</summary><p>${PLAN_NOTE}${document.body.dataset.region === "us" ? " It is a Canadian price; enter your own." : ""}</p></details>`}
     <h3>Forecast through the season</h3>
-    <svg id="fan" class="chart" viewBox="0 0 360 190" role="img" aria-label="Forecasts issued from 15 June to 1 August and the season outcome"></svg>
-    <p class="note">Each forecast uses only what was published that day. The last point is what the pasture grew: <b>${out >= 255 ? "–" : out + "%"}</b> of normal.</p>
-    <h3>Pasture greenness, ${y}</h3>
-    <svg id="curve" class="chart" viewBox="0 0 360 170" role="img" aria-label="Pasture NDVI this season against earlier seasons"></svg>
-    <p class="note">MODIS 250 m, mean of this cell's stable pasture pixels. The band shows the earlier seasons (middle 80%).</p>
-    <p class="ltd ${onList ? "on" : ""}">${m.hay ? (m.hay[y] && m.hay[y][g.ccs[i]] ? `Hay yield measured in ${c.name} in ${y}: <b>${m.hay[y][g.ccs[i]]}%</b> of its previous ten seasons (USDA survey).` : `USDA published no hay yield for ${c.name} in ${y}.`) : onList ? `On the ${y} Livestock Tax Deferral list (first announced ${L.first_label}).` : L && L.n ? `Not on the ${y} Livestock Tax Deferral list.` : `No Prairie municipality was on the ${y} Livestock Tax Deferral list.`}</p>`;
+    <svg id="fan" class="chart" viewBox="0 0 388 200" role="img" aria-label="Forecasts issued from 15 June to 1 August and the season outcome"></svg>
+    <p>The band is the likely range. The square is what the pasture grew, ${out >= 255 ? "–" : out + "%"} of normal.</p>
+    <h3>Pasture greenness in ${y}</h3>
+    <svg id="curve" class="chart" viewBox="0 0 388 190" role="img" aria-label="Pasture NDVI this season against earlier seasons"></svg>
+    <p>MODIS vegetation index of this cell's pasture. The band holds the middle 80% of earlier seasons.</p>
+    <p class="ltd">${m.hay ? (hay ? `Hay yield measured in ${place} in ${y}: ${hay}% of its previous ten seasons (USDA survey).` : `USDA published no hay yield for ${place} in ${y}.`) : onList ? `On the ${y} Livestock Tax Deferral list, first announced on ${L.first_label}.` : L && L.n ? `Not on the ${y} Livestock Tax Deferral list.` : `No Prairie municipality was on the ${y} Livestock Tax Deferral list.`}</p>`;
   el().classList.add("open");
-  el().setAttribute("aria-hidden", "false");
+  el().inert = false;
   drawFan(state, i);
   if (k < FINAL && p < 255) mountPlanner(document.getElementById("planner"), { p, lo, step: k, year: y, prov: c.pr, us: document.body.dataset.region === "us" });
   const years = state.meta.years.filter((v) => v <= y);
@@ -45,7 +47,7 @@ export async function openCell(state, i) {
 }
 
 function drawFan(state, i) {
-  const svg = d3.select("#fan"), y = state.year, W = 360, H = 190, M = { l: 34, r: 12, t: 12, b: 26 };
+  const svg = d3.select("#fan"), y = state.year, W = 388, H = 200, M = { l: 44, r: 14, t: 12, b: 28 };
   svg.selectAll("*").remove();
   const xs = d3.scalePoint().domain(d3.range(STEPS.length)).range([M.l + 6, W - M.r - 6]);
   const pts = d3.range(STEPS.length).map((k) => ({ k, p: fcv(y, k, 0, i), lo: fcv(y, k, 1, i), hi: fcv(y, k, 2, i) })).filter((d) => d.p < 255);
@@ -60,16 +62,14 @@ function drawFan(state, i) {
   svg.append("path").attr("class", "band").attr("d", d3.area().x((d) => xs(d.k)).y0((d) => ys(d.lo)).y1((d) => ys(d.hi)).curve(d3.curveMonotoneX)(f));
   svg.append("path").attr("class", "med").attr("d", d3.line().x((d) => xs(d.k)).y((d) => ys(d.p)).curve(d3.curveMonotoneX)(f));
   const o = pts.find((d) => d.k === FINAL);
-  if (o) svg.append("line").attr("class", "outcome").attr("x1", M.l).attr("x2", W - M.r).attr("y1", ys(o.p)).attr("y2", ys(o.p));
-  svg.append("g").selectAll("circle").data(pts).join("circle").attr("cx", (d) => xs(d.k)).attr("cy", (d) => ys(d.p))
-    .attr("r", (d) => d.k === state.step ? 6 : 4).attr("fill", (d) => css(colour(d.p))).attr("class", (d) => d.k === FINAL ? "out" : "")
-    .style("cursor", "pointer").on("click", (e, d) => setStep(d.k));
+  svg.append("g").selectAll("circle").data(f).join("circle").attr("cx", (d) => xs(d.k)).attr("cy", (d) => ys(d.p)).attr("r", (d) => d.k === state.step ? 7 : 4.5).attr("class", "dot").on("click", (e, d) => setStep(d.k));
+  if (o) svg.append("rect").attr("x", xs(FINAL) - 6).attr("y", ys(o.p) - 6).attr("width", 12).attr("height", 12).attr("class", "out").on("click", () => setStep(FINAL));
   svg.append("g").attr("class", "ax").selectAll("text").data(d3.range(STEPS.length)).join("text")
     .attr("x", (k) => xs(k)).attr("y", H - 8).attr("text-anchor", "middle").text((k) => ["15 Jun", "1 Jul", "15 Jul", "1 Aug", "End"][k]);
 }
 
 function drawCurve(state, i) {
-  const svg = d3.select("#curve"), y = state.year, n = state.grid.n, W = 360, H = 170, M = { l: 34, r: 12, t: 10, b: 24 };
+  const svg = d3.select("#curve"), y = state.year, n = state.grid.n, W = 388, H = 190, M = { l: 34, r: 14, t: 10, b: 26 };
   svg.selectAll("*").remove();
   const val = (a, j) => { const v = a[j * n + i]; return v >= 255 ? null : v / 250; };
   const cur = state.ndvi[y] ? COMP_DOY.map((d, j) => ({ d, v: val(state.ndvi[y], j) })) : [];

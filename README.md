@@ -1,7 +1,7 @@
 # Grass Ahead
 
-How much grass will this summer grow? A season-ahead forage forecast for Prairie pasture, from mid-June, with a herd planner for
-ranchers and a check on the rain index for pasture insurers.
+A season-ahead grass forecast for the pasture of Alberta, Saskatchewan and Manitoba, on four dates from 15 June to 1 August, with a
+herd planner for ranchers and a check on the rain index for pasture insurers.
 
 This repository holds the static website only: https://marc-dvci.github.io/grass-ahead/
 
