@@ -1,5 +1,5 @@
 // One ranch through 2021: seven steps on the live map. The visitor makes the choices; every figure is read from the forecast files.
-import { state, fcv, FINAL, setYear, setStep, setRegion, flyTo, goHome, pause, pickCell } from "./app.js";
+import { state, fcv, FINAL, loadYear, setYear, setStep, setRegion, flyTo, goHome, pause, pickCell } from "./app.js";
 import { closeDrawer } from "./drawer.js";
 import { plan, tonnes, loadPrices } from "./planner.js";
 
@@ -67,6 +67,7 @@ async function go(i) {
 export async function startTour() {
   pause(); closeDrawer(); if (state.region !== "ca") await setRegion("ca", false);
   prices = await loadPrices(); value = value || (await (await fetch("data/evidence.json")).json()).value;
+  await Promise.all([loadYear(2021), loadYear(2025)]);                          // both seasons, before anything changes on the page
   choice = { sell: true, wean: true }; cell = near(); state.touring = true;
   await setYear(2025); F = { r: { p: fcv(2025, 1, 0, cell), out: fcv(2025, FINAL, 0, cell) } };
   await setYear(2021); for (let k = 0; k <= FINAL; k++) F[k] = { p: fcv(2021, k, 0, cell), rain: fcv(2021, k, 3, cell), poor: fcv(2021, k, 6, cell) };
@@ -87,7 +88,7 @@ $("#t-exit").addEventListener("click", () => endTour());
 $("#t-ins").addEventListener("click", () => endTour());
 $("#t-text").addEventListener("change", (e) => { const k = e.target.dataset.c; if (k) { choice[k] = e.target.checked; $("#t-big").querySelector("b").textContent = STEPS[at].big()[0]; const b = $("#t-bar"); b.innerHTML = bar(STEPS[at].bar); } });
 box.addEventListener("keydown", (e) => { if (e.target.matches("input")) return; if (e.key === "ArrowRight" && at < STEPS.length - 1) go(at + 1); if (e.key === "ArrowLeft") go(at - 1); });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && state.touring) endTour(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && state.touring && !document.querySelector("dialog[open]")) endTour(); });
 // using the map's own controls leaves the tour where it stands
 for (const s of [".timeline", ".seasons", ".find", ".regions"]) $(s).addEventListener("pointerdown", () => endTour(false), true);
 

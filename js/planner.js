@@ -1,12 +1,14 @@
 // Herd plan for one pasture cell: grass short this season, what culling and weaning early free, hay left to book.
 const AU = 1.3, KG_AUM = 354, HAY_DM = 0.85, WEAN = 0.3, CWT = 14;   // sources in the note below and on the page
 const LEFT = [4.5, 4, 3.5, 3, 0];                                      // grazing months left to 31 October, by forecast date
-export const herd = { cows: 200, cull: 10, wean: true, hay: 225 };
+export const newHerd = () => ({ cows: 200, cull: 10, wean: true, hay: 225 });
+const mapHerd = newHerd();                                             // the map's planner keeps its herd from one pasture to the next
+const TAKES = { cows: "10 to 5,000 cow-calf pairs", hay: "a hay price of $50 to $600" };
 let prices;
 
 export async function loadPrices() { if (!prices) prices = await (await fetch("data/prices.json")).json(); return prices; }
 
-export function plan(p, step, h = herd) {
+export function plan(p, step, h) {
   const need = h.cows * AU * 5, short = Math.max(0, need * (100 - p) / 100);
   const sold = Math.round(h.cows * h.cull / 100), cull = sold * AU * LEFT[step];
   const wean = h.wean ? (h.cows - sold) * AU * WEAN * 2 : 0;
@@ -16,7 +18,7 @@ export function plan(p, step, h = herd) {
 export const tonnes = (aum) => aum * KG_AUM / 1000 / HAY_DM;
 const n0 = (v) => Math.round(v).toLocaleString("en-CA"), usd = (v) => "$" + (Math.round(v / 100) * 100).toLocaleString("en-CA");
 
-export function mountPlanner(el, c) {   // c: { p, lo, step, year, prov, when }
+export function mountPlanner(el, c, herd = mapHerd) {   // c: { p, lo, step, year, prov, us }
   el.innerHTML = `
     <div class="pl-in">
       <label>Cow-calf pairs<input type="number" data-k="cows" min="10" max="5000" step="10" value="${herd.cows}"></label>
@@ -27,7 +29,7 @@ export function mountPlanner(el, c) {   // c: { p, lo, step, year, prov, when }
     <div class="pl-out" aria-live="polite"></div>`;
   const out = el.querySelector(".pl-out");
   const draw = () => {
-    const a = plan(c.p, c.step), b = plan(c.lo, c.step), q = prices && prices.cow[c.prov] && prices.cow[c.prov][c.year];
+    const a = plan(c.p, c.step, herd), b = plan(c.lo, c.step, herd), q = prices && prices.cow[c.prov] && prices.cow[c.prov][c.year];
     const W = Math.max(a.short, 1), w = (v) => Math.min(100, 100 * v / W).toFixed(1) + "%";
     const gain = q && q[1] != null ? a.sold * CWT * (q[0] - q[1]) : null;
     out.innerHTML = a.short < 1
@@ -41,11 +43,14 @@ export function mountPlanner(el, c) {   // c: { p, lo, step, year, prov, when }
       </ul>`;
     if (a.short >= 1) out.innerHTML += `<p class="pl-price">At the low end of the range, ${n0(b.hay)} t of hay to book.${gain != null && a.sold ? ` ${c.prov} cull cows brought $${q[0].toFixed(0)} per cwt in July ${c.year} and $${q[1].toFixed(0)} in October-November, ${usd(Math.abs(gain))} ${gain >= 0 ? "more" : "less"} for these ${a.sold} cows in July.` : ""}</p>`;
   };
+  const fits = (i) => i.value !== "" && +i.value >= +i.min && +i.value <= +i.max, numbers = [...el.querySelectorAll('input[type="number"]')];
+  const refuse = (i) => { i.setAttribute("aria-invalid", true); out.innerHTML = `<p class="pl-big"><strong>Enter ${TAKES[i.dataset.k]}</strong></p>`; };
+  let wait;                                                              // a number half typed is left alone for a moment
   el.querySelectorAll("[data-k]").forEach((i) => i.addEventListener("input", () => {
-    const v = i.type === "checkbox" ? i.checked : +i.value;
-    if (i.type === "number" && !(v >= +i.min && v <= +i.max)) return;
-    herd[i.dataset.k] = v; if (i.type === "range") el.querySelector("output").textContent = v + "%";
-    draw();
+    const v = i.type === "checkbox" ? i.checked : +i.value; clearTimeout(wait);
+    if (i.type !== "number" || fits(i)) { herd[i.dataset.k] = v; i.removeAttribute("aria-invalid"); }
+    if (i.type === "range") el.querySelector("output").textContent = v + "%";
+    const bad = numbers.find((n) => !fits(n)); if (bad) wait = setTimeout(refuse, 600, bad); else draw();
   }));
   loadPrices().then(draw).catch(draw);
 }

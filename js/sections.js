@@ -1,5 +1,5 @@
 // Figures of the page, drawn from data/evidence.json (written by src/story.py) at the width they are shown.
-import { mountPlanner, PLAN_NOTE } from "./planner.js";
+import { mountPlanner, newHerd, PLAN_NOTE } from "./planner.js";
 import { fcv, STEP_LABEL, colour, css } from "./app.js";
 
 const GREEN = "#1f7a4d", OCHRE = "#cf8a12", BLUE = "#4a7ab5", GREY = "#aab5b0", INK = "#15201b", RUST = "#a8431a";
@@ -51,7 +51,7 @@ export async function mountSections(state, api) {
   calendar(ev.lists); await maps(state, api); replay(ev.s21); value(ev.value); gap(ev.gap); claims(ev.ins); skill(ev.skill); years(ev.years); clipped(ev.clip);
   await ranch(state, api);
   document.querySelectorAll("button.link[data-y]").forEach((b) => b.addEventListener("click", async () => {
-    api.pause(); await api.setRegion(b.dataset.r || "ca"); await api.setYear(+b.dataset.y); api.setStep(+b.dataset.s);
+    api.endTour(); api.pause(); await api.setRegion(b.dataset.r || "ca"); await api.setYear(+b.dataset.y); api.setStep(+b.dataset.s);
     document.getElementById("map-tool").scrollIntoView(); if (b.dataset.play) setTimeout(api.play, 900);
   }));
 }
@@ -231,5 +231,5 @@ async function ranch(state, api) {
   const p = fcv(2021, 1, 0, i), lo = fcv(2021, 1, 1, i), hi = fcv(2021, 1, 2, i), name = m.ccs[g.ccs[i]].name;
   document.querySelector(".pl-where").innerHTML = `The example is ${name}, Saskatchewan, on ${STEP_LABEL[1]} 2021. The forecast was <b>${p}%</b> of normal, with a likely range of ${lo} to ${hi}%. The season ended at <b>${fcv(2021, 4, 0, i)}%</b>.`;
   document.querySelector(".pl-where").insertAdjacentHTML("afterend", `<details><summary>Rates used</summary><p>${PLAN_NOTE}</p></details>`);
-  mountPlanner(el, { p, lo, step: 1, year: 2021, prov: "Saskatchewan" });
+  mountPlanner(el, { p, lo, step: 1, year: 2021, prov: "Saskatchewan" }, newHerd());
 }

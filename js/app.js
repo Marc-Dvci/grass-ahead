@@ -34,9 +34,9 @@ const gradient = (S) => `linear-gradient(90deg, ${S.map(([v, c]) => `${css(c)} $
 const TOWNS = new Set(["Edmonton", "Calgary", "Regina", "Saskatoon", "Winnipeg", "Brandon", "Grand Prairie", "Peace River", "Medicine Hat",
   "Lethbridge", "Swift Current", "Prince Albert", "Red Deer", "Yorkton", "Dauphin", "North Battleford"]);
 const BIG = new Set(["Edmonton", "Calgary", "Regina", "Saskatoon", "Winnipeg", "Medicine Hat", "Grand Prairie"]);
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(location.search), int = (k) => /^\d+$/.test(params.get(k) || "") ? +params.get(k) : null;      // a damaged link falls back to the defaults
 export const state = {
-  year: +(params.get("y") || 2021), step: params.has("s") ? +params.get("s") : 1, playing: false,
+  year: +(params.get("y") || 2021), step: int("s") ?? 1, playing: false,
   meta: null, grid: null, fc: {}, ndvi: {}, hover: -1, selected: -1, showLtd: true,
   mode: params.get("m") === "poor" ? "poor" : "pct",
 };
@@ -116,6 +116,7 @@ async function main() {
     parent: document.getElementById("map"), touchAction: "pan-y",
     initialViewState: { ...view, minZoom: 3, maxZoom: 10 },
     controller: { scrollZoom: false, dragRotate: false, touchRotate: false, keyboard: false },     // the wheel scrolls the page
+    eventRecognizerOptions: { click: { time: 3000 } },                                           // the default drops a click held over 250 ms, and every click on a computer without a graphics card
     onViewStateChange: ({ viewState }) => { view = viewState; },
     getCursor: ({ isHovering, isDragging }) => isDragging ? "grabbing" : isHovering ? "pointer" : "grab",
     onHover: ({ layer, index, x, y }) => {
@@ -135,18 +136,19 @@ async function main() {
     e.preventDefault(); flyTo(view.longitude, view.latitude, Math.max(3, Math.min(10, view.zoom - e.deltaY * .012)), 0);
   }, { passive: false });
   document.getElementById("find").addEventListener("submit", (e) => { e.preventDefault(); find(); });
-  document.getElementById("find-in").addEventListener("change", find);
+  document.getElementById("find-in").addEventListener("change", (e) => { if (state.meta.ccs.some((c) => label(c) === e.target.value)) find(); });      // a name picked from the list; anything else waits for Enter
   document.getElementById("find-in").addEventListener("input", () => document.getElementById("find").classList.remove("miss"));
   document.getElementById("play").addEventListener("click", () => state.playing ? pause() : play());
   document.getElementById("ltd-toggle").addEventListener("change", (e) => { state.showLtd = e.target.checked; render(); });
   document.querySelectorAll(".modes button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.m)));
   setMode(state.mode, false);
-  await setYear(state.year);
+  if (!await setYear(state.year)) throw new Error("season " + state.year);
   document.getElementById("loading").classList.add("done");
-  await mountSections(state, { setYear, setStep, flyTo, loadYear, setRegion, play, pause });
+  await mountSections(state, { setYear, setStep, flyTo, loadYear, setRegion, play, pause, endTour });
   if (params.has("tour")) return startTour();
   if (params.get("r") === "us") await setRegion("us");
-  if (params.has("c")) select(+params.get("c"));
+  const c = int("c");
+  if (c !== null && c < state.grid.n) select(c);
   else if (!params.has("s") && !matchMedia("(prefers-reduced-motion: reduce)").matches) { setStep(0); state.timer = setTimeout(play, 1100); }
 }
 
@@ -179,13 +181,24 @@ function find() {
   pause(); box.value = label(C[j]); box.blur(); flyTo(g.lon[best] + (innerWidth > 900 ? .9 : 0), g.lat[best], 6.8); select(best); document.getElementById("drawer").focus({ preventScroll: true });
 }
 
+const pressYear = (y) => document.querySelectorAll("#seasons button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.y === y));
+let want;                                                                                        // the season asked for last; an older request that arrives late is dropped
 export async function setYear(y) {
+  want = y; pressYear(y);
+  try { await loadYear(y); } catch (e) {
+    if (want === y) { pressYear(state.year); say(`Could not load ${y}. Choose it again.`); }
+    return false;
+  }
+  if (want !== y) return true;
   state.year = y;
-  document.querySelectorAll("#seasons button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.y === y));
-  await loadYear(y);
   placeLtdMark();
   setStep(state.step);
   const u = new URL(location.href); u.searchParams.set("y", y); history.replaceState(null, "", u);
+  return true;
+}
+function say(text) {
+  const el = document.getElementById("loading"); el.innerHTML = "<span></span>"; el.firstChild.textContent = text; el.classList.remove("done");
+  clearTimeout(say.t); say.t = setTimeout(() => el.classList.add("done"), 4500);
 }
 
 function placeLtdMark() {
@@ -281,7 +294,7 @@ function tip(i, x, y) {
 }
 
 function select(i) {
-  if (state.touring) endTour(false);
+  pause(); if (state.touring) endTour(false);
   state.selected = i; render(); openCell(state, i);
   const u = new URL(location.href); u.searchParams.set("c", i); history.replaceState(null, "", u);
 }
@@ -304,7 +317,9 @@ export function play() {
 }
 export function pause() { clearTimeout(state.timer); playing(false); }
 
+let nudge = 0;
 export function flyTo(lon, lat, zoom, ms = 1000) {
+  nudge = 1e-9 - nudge; lon += nudge;                             // deck.gl ignores a view equal to the last one it was given, even after a drag
   view = { ...view, longitude: lon, latitude: lat, zoom };
   deckgl.setProps({ initialViewState: { longitude: lon, latitude: lat, zoom, minZoom: 3, maxZoom: 10, ...(ms ? { transitionDuration: ms, transitionInterpolator: new deck.FlyToInterpolator() } : {}) } });
 }
@@ -316,5 +331,5 @@ const links = new Map([...document.querySelectorAll("#nav a")].map((a) => [a.has
 const spy = new IntersectionObserver((es) => es.forEach((e) => links.get(e.target.id).classList.toggle("here", e.isIntersecting)), { rootMargin: "-45% 0px -54% 0px" });
 links.forEach((a, id) => spy.observe(document.getElementById(id)));
 document.getElementById("drawer-close").addEventListener("click", () => { closeDrawer(); deselect(); });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && state.selected >= 0) { closeDrawer(); deselect(); } });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && state.selected >= 0 && !document.querySelector("dialog[open]")) { closeDrawer(); deselect(); } });
 main().catch((e) => { console.error(e); document.getElementById("loading").textContent = "Could not load the map data"; });

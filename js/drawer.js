@@ -3,6 +3,7 @@ import { mountPlanner, PLAN_NOTE } from "./planner.js";
 
 const COMP_DOY = [113, 129, 145, 161, 177, 193, 209, 225, 241];
 const COMP_LABEL = ["23 Apr", "9 May", "25 May", "10 Jun", "26 Jun", "12 Jul", "28 Jul", "13 Aug", "29 Aug"];
+const FIRST = 2000;                                                                             // first season of the satellite record
 const ISSUE_DOY = [166, 182, 196, 213, 244];
 const PUBLISHED = [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6, 7, 8]];
 
@@ -16,6 +17,7 @@ export async function openCell(state, i) {
   const onList = L && L.ccs.includes(g.ccs[i]);
   const p = fcv(y, k, 0, i), lo = fcv(y, k, 1, i), hi = fcv(y, k, 2, i), rain = fcv(y, k, 3, i);
   const dry = fcv(y, k, 4, i), wet = fcv(y, k, 5, i), out = fcv(y, FINAL, 0, i), poor = fcv(y, k, 6, i);
+  const q = k === FINAL ? 1 : k, pp = fcv(y, q, 0, i), plo = fcv(y, q, 1, i), phi = fcv(y, q, 2, i);      // once the season is over, the plan is the one of 1 July
   const body = document.getElementById("drawer-body");
   const hay = m.hay && m.hay[y] && m.hay[y][g.ccs[i]], place = c.name;
   body.innerHTML = `
@@ -28,20 +30,20 @@ export async function openCell(state, i) {
       <div><dt>If the rest of the season is dry</dt><dd>${dry}%</dd></div>
       <div><dt>If it is wet</dt><dd>${wet}%</dd></div>
       <div><dt>Rain since 1 April, against normal</dt><dd>${rain >= 255 ? "–" : rain + "%"}</dd></div></dl>` : ""}
-    <h3>${k === FINAL ? "Carrying capacity" : "Plan a herd on this grass"}</h3>
-    ${k === FINAL ? `<p>This season's grass carried about ${out} cow-days for every 100 of a normal season.</p>` : `<div id="planner"></div><details><summary>Rates used</summary><p>${PLAN_NOTE}${document.body.dataset.region === "us" ? " It is a Canadian price; enter your own." : ""}</p></details>`}
+    ${k === FINAL ? `<p>It carried about ${out} cow-days for every 100 of a normal season.</p><h3>Plan a herd on the 1 July forecast</h3><p>That day the forecast was ${pp}% of normal, likely ${plo} to ${phi}%.</p>` : "<h3>Plan a herd on this grass</h3>"}
+    <div id="planner"></div><details><summary>Rates used</summary><p>${PLAN_NOTE}${document.body.dataset.region === "us" ? " It is a Canadian price; enter your own." : ""}</p></details>
     <h3>Forecast through the season</h3>
     <svg id="fan" class="chart" viewBox="0 0 388 200" role="img" aria-label="Forecasts issued from 15 June to 1 August and the season outcome"></svg>
     <p>The band is the likely range. The square is what the pasture grew, ${out >= 255 ? "–" : out + "%"} of normal.</p>
     <h3>Pasture greenness in ${y}</h3>
     <svg id="curve" class="chart" viewBox="0 0 388 190" role="img" aria-label="Pasture NDVI this season against earlier seasons"></svg>
-    <p>MODIS vegetation index of this cell's pasture. The band holds the middle 80% of earlier seasons.</p>
+    <p>MODIS vegetation index of this cell's pasture. The band holds the middle 80% of the seasons before, from ${FIRST}.</p>
     <p class="ltd">${m.hay ? (hay ? `Hay yield measured in ${place} in ${y}: ${hay}% of its previous ten seasons (USDA survey).` : `USDA published no hay yield for ${place} in ${y}.`) : onList ? `On the ${y} Livestock Tax Deferral list, first announced on ${L.first_label}.` : L && L.n ? `Not on the ${y} Livestock Tax Deferral list.` : `No Prairie municipality was on the ${y} Livestock Tax Deferral list.`}</p>`;
   el().classList.add("open");
   el().inert = false;
   drawFan(state, i);
-  if (k < FINAL && p < 255) mountPlanner(document.getElementById("planner"), { p, lo, step: k, year: y, prov: c.pr, us: document.body.dataset.region === "us" });
-  const years = state.meta.years.filter((v) => v <= y);
+  if (pp < 255) mountPlanner(document.getElementById("planner"), { p: pp, lo: plo, step: q, year: y, prov: c.pr, us: document.body.dataset.region === "us" });
+  const years = d3.range(FIRST, y + 1);
   await Promise.all(years.map((v) => loadNdvi(v).catch(() => null)));
   drawCurve(state, i);
 }
@@ -73,7 +75,7 @@ function drawCurve(state, i) {
   svg.selectAll("*").remove();
   const val = (a, j) => { const v = a[j * n + i]; return v >= 255 ? null : v / 250; };
   const cur = state.ndvi[y] ? COMP_DOY.map((d, j) => ({ d, v: val(state.ndvi[y], j) })) : [];
-  const past = state.meta.years.filter((v) => v < y && state.ndvi[v]);
+  const past = d3.range(FIRST, y).filter((v) => state.ndvi[v]);
   const band = COMP_DOY.map((d, j) => {
     const vs = past.map((v) => val(state.ndvi[v], j)).filter((v) => v !== null).sort(d3.ascending);
     return { d, lo: d3.quantile(vs, 0.1), hi: d3.quantile(vs, 0.9), m: d3.median(vs) };

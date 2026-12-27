@@ -73,7 +73,7 @@
     <form class="find" id="find"><label for="find-in">Find a municipality</label><input id="find-in" list="munis" autocomplete="off" placeholder="Swift Current"><datalist id="munis"></datalist></form>
     <div class="seg regions" role="group" aria-label="Region"><button data-r="ca" aria-pressed="true">Canadian Prairies</button><button data-r="us" aria-pressed="false">US Northern Plains</button></div>
     <div class="zoom"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-home" aria-label="Show the whole map"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
-    <div class="loading" id="loading">Loading the pastures</div>
+    <div class="loading" id="loading" role="status">Loading the pastures</div>
     <div class="tip" id="tip" hidden></div>
   </div>
   <div class="timeline">
@@ -157,7 +157,7 @@
 
 <section class="sec" id="method">
   <h2>How it works</h2>
-  <dl class="method"><div><dt>Pasture map</dt><dd>AAFC's crop inventories of 2012, 2020 and 2024 mark the land that stays pasture. 1.8 million satellite pixels of 5.4 ha, 9.7 million hectares in all, fall in 5,250 cells of 10 km.</dd></div><div><dt>Satellite record</dt><dd>NASA's MODIS vegetation index for every pixel since 2000, every 16 days. The season index adds up the dates from 9 May to 28 August.</dd></div><div><dt>Weather</dt><dd>NOAA's gauge-based daily rain, ERA5 soil water and heat, winter precipitation and the previous season's growth.</dd></div><div><dt>Forecast</dt><dd>A gradient-boosted model, trained on earlier seasons, runs once for each earlier season's rest-of-season weather at that cell. The middle of those runs is the forecast, and their spread, widened by the model's own past errors, is the range.</dd></div><div><dt>Unit</dt><dd>Statistics Canada hay yields convert the index to forage against normal. A poor season is one under 85% of normal.</dd></div><div><dt>2027 season</dt><dd>NASA's near-real-time surface reflectance (LANCE), available within a day of each pass, will feed the live forecasts. VIIRS carries the MODIS record forward.</dd></div></dl>
+  <dl class="method"><div><dt>Pasture map</dt><dd>AAFC's crop inventories of 2012, 2020 and 2024 mark the land that stays pasture. 1.8 million satellite pixels of 5.4 ha, 9.6 million hectares in all, fall in 5,250 cells of 10 km.</dd></div><div><dt>Satellite record</dt><dd>NASA's MODIS vegetation index for every pixel since 2000, every 16 days. The season index adds up the dates from 9 May to 28 August.</dd></div><div><dt>Weather</dt><dd>NOAA's gauge-based daily rain, ERA5 soil water and heat, winter precipitation and the previous season's growth.</dd></div><div><dt>Forecast</dt><dd>A gradient-boosted model, trained on earlier seasons, runs once for each earlier season's rest-of-season weather at that cell. The middle of those runs is the forecast, and their spread, widened by the model's own past errors, is the range.</dd></div><div><dt>Unit</dt><dd>Statistics Canada hay yields convert the index to forage against normal. A poor season is one under 85% of normal.</dd></div><div><dt>2027 season</dt><dd>NASA's near-real-time surface reflectance (LANCE), available within a day of each pass, will feed the live forecasts. VIIRS carries the MODIS record forward.</dd></div></dl>
 </section>
 
 <section class="sec" id="company">

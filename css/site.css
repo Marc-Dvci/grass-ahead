@@ -76,7 +76,7 @@ b { font-weight: 650; }
 .zoom button:hover { background: #eff4f1; color: var(--ink); }
 .zoom svg { width: 15px; height: 15px; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--ink-2); font-weight: 550; transition: opacity .5s; }
-.loading.done { opacity: 0; }
+.loading.done { opacity: 0; } .loading span { padding: 10px 16px; border-radius: 4px; background: #fff; color: var(--ink); }
 .tip[hidden] { display: none; }
 .tip { position: absolute; z-index: 20; pointer-events: none; background: var(--ink); color: #fff; border-radius: 4px; padding: 9px 12px; font-size: 14px; line-height: 1.38; max-width: 270px; }
 .tip b, .tip span { display: block; } .tip span { color: #cfd9d4; }
