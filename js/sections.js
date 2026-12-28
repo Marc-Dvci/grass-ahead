@@ -22,6 +22,8 @@ document.addEventListener("toggle", (e) => { if (e.target.open && e.target.query
 
 const axis = (svg, x, y, call, base) => svg.append("g").attr("class", "ax" + (base ? " base" : "")).attr("transform", `translate(${x},${y})`).call(call);
 const pctTicks = (d) => d + "%";
+// a round scale around the values: { d: domain, t: ticks }
+const span = (v, step, air = 0) => { const a = step * Math.floor((d3.min(v) - air) / step), b = d3.max(v) + air; return { d: [a, b], t: d3.range(a, b + 1e-9, step) }; };
 function key(svg, x, y, items) {      // [text, colour, shape]
   let dx = x, dy = y; const W = +svg.attr("viewBox").split(" ")[2];
   items.forEach(([t, c, s]) => {
@@ -109,8 +111,8 @@ async function maps(state, api) {
 
 function replay(s) {
   chart("fig-2021", (w) => w < 500 ? 330 : 380, (svg, w, h, node) => {
-    const M = { l: 48, r: w < 500 ? 84 : 146, t: 34, b: 32 }, n = s.labels.length, doy = [166, 182, 196, 213, 244], x = d3.scaleLinear().domain([166, 244]).range([M.l + 12, w - M.r]), y = d3.scaleLinear().domain([60, 105]).range([h - M.b, M.t]);
-    axis(svg, M.l, 0, d3.axisLeft(y).tickValues([60, 70, 80, 90, 100]).tickSize(-(w - M.l - M.r)).tickPadding(10).tickFormat(pctTicks));
+    const M = { l: 48, r: w < 500 ? 84 : 146, t: 34, b: 32 }, n = s.labels.length, doy = [166, 182, 196, 213, 244], x = d3.scaleLinear().domain([166, 244]).range([M.l + 12, w - M.r]), S = span([...s.series.flatMap((q) => q.values), 103], 10, 2), y = d3.scaleLinear().domain(S.d).range([h - M.b, M.t]);
+    axis(svg, M.l, 0, d3.axisLeft(y).tickValues(S.t).tickSize(-(w - M.l - M.r)).tickPadding(10).tickFormat(pctTicks));
     svg.selectAll(null).data(doy).join("text").attr("x", x).attr("y", h - 8).attr("text-anchor", "middle").text((d, i) => w < 500 && i === 2 ? "" : i === n - 1 ? "Season end" : s.labels[i]);
     svg.append("line").attr("class", "ref").attr("x1", M.l).attr("x2", w - M.r).attr("y1", y(100)).attr("y2", y(100));
     const xl = x(203); svg.append("line").attr("x1", xl).attr("x2", xl).attr("y1", M.t - 12).attr("y2", h - M.b).attr("stroke", RUST).attr("stroke-width", 1.5);
@@ -176,10 +178,10 @@ function claims(rows) {
 
 function skill(rows) {
   chart("fig-skill", (w) => w < 500 ? 340 : 390, (svg, w, h, node) => {
-    const M = { l: 34, r: w < 500 ? 130 : 138, t: 30, b: 32 }, doy = [166, 182, 196, 213], x = d3.scaleLinear().domain([166, 213]).range([M.l + 14, w - M.r]), y = d3.scaleLinear().domain([0, 18]).range([h - M.b, M.t]);
+    const M = { l: 34, r: w < 500 ? 130 : 138, t: 30, b: 32 }, doy = [166, 182, 196, 213], x = d3.scaleLinear().domain([166, 213]).range([M.l + 14, w - M.r]), sc = span([0, ...rows.map((r) => r.clim * 1.06)], 5), y = d3.scaleLinear().domain(sc.d).range([h - M.b, M.t]);
     const S = [["clim", "Normal season", "#7d8a84"], ["weather", "Weather only", OCHRE], ["persist", "Season so far", BLUE], ["fc", "Grass Ahead", GREEN]];
     svg.append("text").attr("x", 0).attr("y", 10).text("Mean error, points of forage");
-    axis(svg, M.l, 0, d3.axisLeft(y).tickValues([0, 5, 10, 15]).tickSize(-(w - M.l - M.r)).tickPadding(10));
+    axis(svg, M.l, 0, d3.axisLeft(y).tickValues(sc.t).tickSize(-(w - M.l - M.r)).tickPadding(10));
     svg.selectAll(null).data(rows).join("text").attr("x", (r, i) => x(doy[i])).attr("y", h - 8).attr("text-anchor", "middle").text((r) => r.label);
     S.forEach(([c, t, col]) => {
       const pts = rows.map((r, i) => [x(doy[i]), y(r[c])]), last = rows[3][c];
@@ -194,9 +196,9 @@ function skill(rows) {
 
 function years(rows) {
   chart("fig-years", (w) => w < 700 ? 310 : 330, (svg, w, h, node) => {
-    const M = { l: 48, r: 0, t: 46, b: 30 }, x = d3.scaleBand().domain(rows.map((r) => r.year)).range([M.l, w - M.r]), y = d3.scaleLinear().domain([70, 136]).range([h - M.b, M.t]), X = (r) => x(r.year) + x.bandwidth() / 2, sm = w < 700;
+    const M = { l: 48, r: 0, t: 46, b: 30 }, x = d3.scaleBand().domain(rows.map((r) => r.year)).range([M.l, w - M.r]), S = span(rows.flatMap((r) => [r.fc, r.obs]), 20, 4), y = d3.scaleLinear().domain(S.d).range([h - M.b, M.t]), X = (r) => x(r.year) + x.bandwidth() / 2, sm = w < 700;
     key(svg, 0, 10, [["Forecast of 1 July", GREEN, "dot"], ["What the pasture grew", INK, "ring"]]);
-    axis(svg, M.l, 0, d3.axisLeft(y).tickValues([80, 100, 120]).tickSize(-(w - M.l - M.r)).tickPadding(10).tickFormat(pctTicks));
+    axis(svg, M.l, 0, d3.axisLeft(y).tickValues(S.t).tickSize(-(w - M.l - M.r)).tickPadding(10).tickFormat(pctTicks));
     axis(svg, 0, h - M.b, d3.axisBottom(x).tickSize(0).tickPadding(10).tickValues(rows.map((r) => r.year).filter((t) => !sm || t % 3 === 0)));
     svg.append("line").attr("class", "ref").attr("x1", M.l).attr("x2", w).attr("y1", y(100)).attr("y2", y(100));
     const g = svg.append("g").selectAll("g").data(rows).join("g").attr("transform", (r) => `translate(${X(r)},0)`);
@@ -211,10 +213,10 @@ function years(rows) {
 function clipped(rows) {
   chart("fig-clip", (w) => Math.min(500, w * .82 + 60), (svg, w, h) => {
     const st = [...new Set(rows.map((r) => r.st))], col = d3.scaleOrdinal().domain(st).range([GREEN, OCHRE, BLUE, "#7a4f9c"]), M = { l: 52, r: 8, t: w < 560 ? 104 : 80, b: 50 };
-    const x = d3.scaleLinear().domain([50, 160]).range([M.l, w - M.r]), y = d3.scaleLinear().domain([0, 280]).range([h - M.b, M.t]);
+    const S = span(rows.map((r) => r.fc), 20, 6), x = d3.scaleLinear().domain(S.d).range([M.l, w - M.r]), y = d3.scaleLinear().domain([0, 280]).range([h - M.b, M.t]);
     key(svg, 0, 10, st.map((s) => [s, col(s), "dot"])); svg.append("text").attr("x", 0).attr("y", M.t - 18).text("Weighed grass");
     axis(svg, M.l, 0, d3.axisLeft(y).tickValues([0, 100, 200]).tickSize(-(w - M.l - M.r)).tickPadding(10).tickFormat(pctTicks));
-    axis(svg, 0, h - M.b, d3.axisBottom(x).tickValues([60, 80, 100, 120, 140, 160]).tickSize(0).tickPadding(10).tickFormat(pctTicks), 1);
+    axis(svg, 0, h - M.b, d3.axisBottom(x).tickValues(S.t).tickSize(0).tickPadding(10).tickFormat(pctTicks), 1);
     svg.append("text").attr("x", w - M.r).attr("y", h - 6).attr("text-anchor", "end").text("Forecast of 1 July");
     svg.append("line").attr("class", "ref").attr("x1", x(100)).attr("x2", x(100)).attr("y1", M.t).attr("y2", h - M.b); svg.append("line").attr("class", "ref").attr("x1", M.l).attr("x2", w - M.r).attr("y1", y(100)).attr("y2", y(100));
     svg.append("g").selectAll("circle").data(rows).join("circle").attr("cx", (r) => x(r.fc)).attr("cy", (r) => y(r.clip)).attr("r", 6.5).attr("fill", (r) => col(r.st)).attr("stroke", "#fff").attr("stroke-width", 1.6)

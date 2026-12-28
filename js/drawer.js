@@ -1,4 +1,4 @@
-import { STEPS, STEP_LABEL, FINAL, fcv, fmtHa, loadNdvi, setStep } from "./app.js";
+import { STEPS, STEP_LABEL, FINAL, fcv, fmtHa, pc, loadNdvi, setStep } from "./app.js";
 import { mountPlanner, PLAN_NOTE } from "./planner.js";
 
 const COMP_DOY = [113, 129, 145, 161, 177, 193, 209, 225, 241];
@@ -23,18 +23,18 @@ export async function openCell(state, i) {
   body.innerHTML = `
     <h2>${c.name}</h2>
     <p class="sub">${c.pr}, ${fmtHa(g.ha[i])} of pasture in this 10 km cell</p>
-    <p class="mean"><b>${p >= 255 ? "–" : p + "%"}</b><span>of normal grass, ${k === FINAL ? `grown in ${y}` : `forecast on ${STEP_LABEL[k]} ${y}`}</span></p>
+    <p class="mean"><b>${pc(p)}</b><span>of normal grass, ${k === FINAL ? `grown in ${y}` : `forecast on ${STEP_LABEL[k]} ${y}`}</span></p>
     ${k < FINAL ? `<dl class="facts">
-      <div><dt>Likely range, 8 seasons in 10</dt><dd>${lo} to ${hi}%</dd></div>
+      <div><dt>Likely range, 8 seasons in 10</dt><dd>${lo} to ${pc(hi)}</dd></div>
       ${poor < 255 ? `<div><dt>Chance of a poor season</dt><dd>${poor}%</dd></div>` : ""}
-      <div><dt>If the rest of the season is dry</dt><dd>${dry}%</dd></div>
-      <div><dt>If it is wet</dt><dd>${wet}%</dd></div>
-      <div><dt>Rain since 1 April, against normal</dt><dd>${rain >= 255 ? "–" : rain + "%"}</dd></div></dl>` : ""}
-    ${k === FINAL ? `<p>It carried about ${out} cow-days for every 100 of a normal season.</p><h3>Plan a herd on the 1 July forecast</h3><p>That day the forecast was ${pp}% of normal, likely ${plo} to ${phi}%.</p>` : "<h3>Plan a herd on this grass</h3>"}
+      <div><dt>If the rest of the season is dry</dt><dd>${pc(dry)}</dd></div>
+      <div><dt>If it is wet</dt><dd>${pc(wet)}</dd></div>
+      <div><dt>Rain since 1 April, against normal</dt><dd>${pc(rain)}</dd></div></dl>` : ""}
+    ${k === FINAL ? `<p>By the satellite record, grazing for about ${out} cow-days for every 100 of a normal season.</p><h3>Plan a herd on the 1 July forecast</h3><p>That day the forecast was ${pc(pp)} of normal, likely ${plo} to ${pc(phi)}.</p>` : "<h3>Plan a herd on this grass</h3>"}
     <div id="planner"></div><details><summary>Rates used</summary><p>${PLAN_NOTE}${document.body.dataset.region === "us" ? " It is a Canadian price; enter your own." : ""}</p></details>
     <h3>Forecast through the season</h3>
     <svg id="fan" class="chart" viewBox="0 0 388 200" role="img" aria-label="Forecasts issued from 15 June to 1 August and the season outcome"></svg>
-    <p>The band is the likely range. The square is what the pasture grew, ${out >= 255 ? "–" : out + "%"} of normal.</p>
+    <p>The band is the likely range. The square is what the pasture grew by the satellite record, ${pc(out)} of normal. Dry and wet: the fifth of past seasons with the least and the most rain still to come here.</p>
     <h3>Pasture greenness in ${y}</h3>
     <svg id="curve" class="chart" viewBox="0 0 388 190" role="img" aria-label="Pasture NDVI this season against earlier seasons"></svg>
     <p>MODIS vegetation index of this cell's pasture. The band holds the middle 80% of the seasons before, from ${FIRST}.</p>

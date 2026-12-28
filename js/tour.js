@@ -3,7 +3,7 @@ import { state, fcv, FINAL, loadYear, setYear, setStep, setRegion, flyTo, goHome
 import { closeDrawer } from "./drawer.js";
 import { plan, tonnes, loadPrices } from "./planner.js";
 
-const WHERE = [-106.724, 49.089], COWS = 200, SOLD = 20, HAY = 225;          // Waverley No. 44, Saskatchewan; the planner's default herd and hay price
+const WHERE = [-106.724, 49.089], COWS = 200, SOLD = 20, HAY = 225, FIRST_TEST = 2005;          // Waverley No. 44, Saskatchewan; the planner's default herd and hay price
 const $ = (s) => document.querySelector(s), n0 = (v) => Math.round(v).toLocaleString("en-CA"), usd = (v) => "$" + (Math.round(v / 100) * 100).toLocaleString("en-CA");
 const box = $("#tour"), tool = $("#map-tool");
 let at = -1, cell, F, prices, value, choice;
@@ -17,6 +17,8 @@ function hay(p) {
 }
 const moved = () => choice.sell || choice.wean;
 const place = () => state.meta.ccs[state.grid.ccs[cell]].name;
+
+const worth = () => { const j = value.ratio.findIndex((r) => Math.abs(r - .2) < 1e-6), v = value.issues[1]; return { fc: v.fc[j], wx: v.wx[j] }; };      // a step that costs a fifth of the loss
 
 const STEPS = [
   { y: 2021, k: 0, when: "15 June 2021", big: () => [F[0].p + "%", "of normal grass forecast"],
@@ -36,12 +38,8 @@ const STEPS = [
       return (moved() ? `<p>Your early steps covered ${n0(h.sell + h.wean)}\u00a0t of it, worth ${usd((h.sell + h.wean) * HAY)}${choice.wean ? " before feed for the weaned calves" : ""}.</p>` : `<p>With no early step, all ${n0(h.short)} t of hay are left to buy, for ${usd(h.short * HAY)}.</p>`)
         + `<p>${choice.sell ? `At Saskatchewan prices, your ${SOLD} cows brought ${usd(more)} more than in the fall.` : `Sold in the fall, your ${SOLD} cows bring ${usd(more)} less than in July.`}</p>`;
     } },
-  { y: 2025, k: 1, when: "And when the forecast is wrong?", big: () => [`${F.r.p}% <i>then</i> ${F.r.out}%`, "of normal on this pasture: the 1\u00a0July 2025 forecast, then what grew"],
-    text: () => {
-      const c = prices.cow.Saskatchewan[2025], j = value.ratio.findIndex((r) => Math.abs(r - .2) < 1e-6), v = value.issues[1];
-      return `${Math.abs(c[0] / c[1] - 1) < .02 ? "<p>Cull cows sold early that summer brought the same price as in the fall.</p>" : ""}
-        <p>Over ${state.meta.years.length} seasons, false alarms counted, acting on 1\u00a0July kept ${Math.round(100 * v.fc[j])}% of the best possible saving, for a step that costs a fifth of the loss it avoids. The best weather forecast kept ${Math.round(100 * v.wx[j])}%.</p>`;
-    } },
+  { y: 2021, get k() { return FINAL; }, when: `Every season since ${FIRST_TEST}`, big: () => [Math.round(100 * worth().fc) + "%", "of the best possible saving kept by acting on 1\u00a0July"],
+    text: () => `<p>That counts all ${state.meta.years.length} seasons, dry and wet, false alarms included, for a step that costs a fifth of the loss it avoids.</p><p>The best weather forecast keeps ${Math.round(100 * worth().wx)}%.</p>` },
 ];
 
 function bar(j) {
@@ -67,10 +65,9 @@ async function go(i) {
 export async function startTour() {
   pause(); closeDrawer(); if (state.region !== "ca") await setRegion("ca", false);
   prices = await loadPrices(); value = value || (await (await fetch("data/evidence.json")).json()).value;
-  await Promise.all([loadYear(2021), loadYear(2025)]);                          // both seasons, before anything changes on the page
+  await loadYear(2021);                                                         // before anything changes on the page
   choice = { sell: true, wean: true }; cell = near(); state.touring = true;
-  await setYear(2025); F = { r: { p: fcv(2025, 1, 0, cell), out: fcv(2025, FINAL, 0, cell) } };
-  await setYear(2021); for (let k = 0; k <= FINAL; k++) F[k] = { p: fcv(2021, k, 0, cell), rain: fcv(2021, k, 3, cell), poor: fcv(2021, k, 6, cell) };
+  await setYear(2021); F = {}; for (let k = 0; k <= FINAL; k++) F[k] = { p: fcv(2021, k, 0, cell), rain: fcv(2021, k, 3, cell), poor: fcv(2021, k, 6, cell) };
   tool.classList.add("touring"); box.hidden = false; tool.scrollIntoView({ block: "start" }); window.dispatchEvent(new Event("resize"));
   pickCell(cell); await go(0); box.focus({ preventScroll: true });
   requestAnimationFrame(() => flyTo(state.grid.lon[cell], state.grid.lat[cell] + (innerWidth > 900 ? .66 : .3), innerWidth > 900 ? 7 : 6.7, 1600));

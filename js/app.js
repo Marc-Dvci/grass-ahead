@@ -1,6 +1,7 @@
 import { openCell, closeDrawer } from "./drawer.js";
 import { mountSections } from "./sections.js";
 import { startTour, endTour } from "./tour.js";
+import { webgl, flatMap } from "./flatmap.js";
 
 const { Deck, PolygonLayer, GeoJsonLayer, TextLayer } = deck;
 
@@ -59,7 +60,7 @@ export function fcv(y, step, stat, i) {
   return a ? a[(step * 7 + stat) * n + i] : 255;
 }
 
-let deckgl;
+let deckgl, flat;                                                                                 // the WebGL map, or the plain one of flatmap.js
 const sets = {};
 const BOX = { ca: [[-120.5, 48.75], [-95.9, 56.9]], us: [[-114.6, 39.95], [-95.6, 49.15]] };      // the pasture, with a margin
 let view;
@@ -77,22 +78,31 @@ const cut = (p, side) => {
 const shape = (grid, side) => { grid.n = grid.ha.length; grid.polys = grid.corners.map((c) => cut([[c[0], c[1]], [c[2], c[3]], [c[4], c[5]], [c[6], c[7]]], side)); return grid; };
 
 // the Canadian Prairies and the US Northern Plains share the code; each has its own cells, seasons and outlines
+let wantRegion = "ca";                                                                            // the region asked for last; an older request that arrives late is kept for later, never shown
+const pressRegion = (r) => document.querySelectorAll(".regions button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.r === r));
 export async function setRegion(r, fly = true) {
-  if (state.region === r) return;
-  pause(); closeDrawer(); state.selected = -1; state.hover = -1;
+  wantRegion = r; pressRegion(r);
+  if (state.region === r) return true;
   if (!sets[r]) {
-    const [meta, grid, states] = await Promise.all([json("data/us/meta.json"), json("data/us/grid.json"), json("data/us/states.geojson")]);
-    sets[r] = { meta, grid: shape(grid, -1), fc: {}, ndvi: {}, dir: "us/", base: { ...sets.ca.base, provinces: states } };
+    let got;
+    try { got = await Promise.all([json("data/us/meta.json"), json("data/us/grid.json"), json("data/us/states.geojson")]); } catch (e) {
+      if (wantRegion === r) { wantRegion = state.region; pressRegion(state.region); say("Could not load the US Northern Plains. Choose it again."); }
+      return false;
+    }
+    const [meta, grid, states] = got;
+    sets[r] = sets[r] || { meta, grid: shape(grid, -1), fc: {}, ndvi: {}, dir: "us/", base: { ...sets.ca.base, provinces: states } };
   }
+  if (wantRegion !== r || state.region === r) return state.region === r;
+  pause(); closeDrawer(); state.selected = -1; state.hover = -1;
   Object.assign(state, sets[r], { region: r });
   document.body.dataset.region = r;
-  document.querySelectorAll(".regions button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.r === r));
   listPlaces();
   const u = new URL(location.href); u.searchParams.delete("c"); r === "us" ? u.searchParams.set("r", "us") : u.searchParams.delete("r"); history.replaceState(null, "", u);
   buildSeasons();
   if (!state.meta.years.includes(state.year)) state.year = 2021;
   await setYear(state.year);
-  if (fly) { const h = home(r); flyTo(h.longitude, h.latitude, h.zoom); }
+  if (fly && state.region === r) { const h = home(r); flyTo(h.longitude, h.latitude, h.zoom); }
+  return true;
 }
 
 async function main() {
@@ -112,18 +122,15 @@ async function main() {
   buildSteps();
   listPlaces();
   view = home("ca");
-  deckgl = new Deck({
+  const hover = (i, x, y) => { if (i !== state.hover) { state.hover = i; render(); } tip(i, x, y); };
+  if (!webgl()) { flat = flatMap({ parent: document.getElementById("map"), scene, onView: (v) => { view = { ...view, ...v }; }, onHover: hover, onClick: select }); flat.look(view); } else deckgl = new Deck({
     parent: document.getElementById("map"), touchAction: "pan-y",
     initialViewState: { ...view, minZoom: 3, maxZoom: 10 },
     controller: { scrollZoom: false, dragRotate: false, touchRotate: false, keyboard: false },     // the wheel scrolls the page
     eventRecognizerOptions: { click: { time: 3000 } },                                           // the default drops a click held over 250 ms, and every click on a computer without a graphics card
     onViewStateChange: ({ viewState }) => { view = viewState; },
     getCursor: ({ isHovering, isDragging }) => isDragging ? "grabbing" : isHovering ? "pointer" : "grab",
-    onHover: ({ layer, index, x, y }) => {
-      const i = layer && layer.id.startsWith("cells") ? index : -1;
-      if (i !== state.hover) { state.hover = i; render(); }
-      tip(i, x, y);
-    },
+    onHover: ({ layer, index, x, y }) => hover(layer && layer.id.startsWith("cells") ? index : -1, x, y),
     onClick: ({ layer, index }) => { if (layer && layer.id.startsWith("cells") && index >= 0) select(index); },
     layers: [],
   });
@@ -236,44 +243,48 @@ export function setMode(m, draw = true) {
 
 function readout() {
   const g = state.grid, y = state.year, k = state.step, $ = (id) => document.getElementById(id);
-  let low = 0, tot = 0, wsum = 0;
-  for (let i = 0; i < g.n; i++) {
-    const p = fcv(y, k, 0, i); if (p >= 255) continue;
-    tot += g.ha[i]; wsum += g.ha[i] * p; if (fcv(y, k, 6, i) >= 50) low += g.ha[i];
-  }
+  let low = 0;
+  for (let i = 0; i < g.n; i++) if (fcv(y, k, 0, i) < 255 && fcv(y, k, 6, i) >= 50) low += g.ha[i];
   $("r-step").textContent = STEP_LABEL[k]; $("r-year").textContent = y;
-  $("r-mean").textContent = tot ? Math.round(wsum / tot) + "%" : "–";
+  $("r-mean").textContent = state.fc[y] ? Math.round(state.means[state.region][y][k]) + "%" : "–";
   $("r-kind").textContent = k === FINAL ? "of normal grass grew this season" : "of normal grass forecast for the season";
   $("r-low-lab").textContent = k < FINAL ? "Pasture with a 50% chance or more of a poor season" : "Pasture that grew under 85% of normal";
   $("r-low").textContent = fmtHa(low);
   const L = state.meta.ltd[y], hay = state.region === "us" && Object.values(state.meta.hay[y] || {});
   $("r-ltd-row").hidden = hay ? hay.length < 50 : false;
   $("r-ltd").textContent = hay ? `${Math.round(d3.median(hay) || 0)}%` : L && L.n ? `${L.n}` : "None";
-  $("r-ltd-lab").textContent = hay ? "County hay yield that year, against the previous ten seasons" : L && L.n ? (k === FINAL ? "Municipalities on the drought tax relief list" : "Municipalities later on the drought tax relief list") : "Municipalities on the drought tax relief list";
+  $("r-ltd-lab").textContent = hay ? "County hay yield that year, against the previous ten seasons" : `Municipalities on the ${y} drought tax relief list`;
 }
+export const pc = (v) => v >= 255 ? "–" : v >= 250 ? "250% or more" : v + "%";                      // the map files stop at 250
 export const fmtHa = (h) => h >= 1e6 ? (h / 1e6).toFixed(1) + " M ha" : h >= 1e3 ? Math.round(h / 1e3) + ",000 ha" : Math.round(h) + " ha";
+
+const land = (f) => state.region === "us" ? !f.properties.adm0_a3 : ["AB", "SK", "MB"].includes(f.properties.postal);
+const cellColour = (i) => i === state.hover && i !== state.selected ? [21, 32, 27, 255] : state.mode === "poor" && state.step < FINAL ? pcolour(fcv(state.year, state.step, 6, i)) : colour(fcv(state.year, state.step, 0, i));
+const towns = () => params.get("labels") === "0" ? [] : state.meta.towns || state.base.places.features.filter((f) => TOWNS.has(f.properties.name) && (innerWidth > 900 || BIG.has(f.properties.name))).map((f) => ({ name: f.properties.name.replace("Grand Prairie", "Grande Prairie"), xy: f.geometry.coordinates }));
+// what the plain map draws
+function scene() {
+  const g = state.grid, s = state.selected;
+  return { provinces: state.base.provinces, lakes: state.base.lakes, polys: g.polys, picked: s, cell: cellColour, land: (f) => land(f) ? [221, 228, 228] : [236, 240, 240], border: (f) => land(f) ? [70, 84, 78, 230] : [150, 163, 158, 160],
+    towns: [...towns(), ...(state.touring && s >= 0 ? [{ name: "The ranch", xy: [g.lon[s], g.lat[s]], dy: -26, bold: true }] : [])] };
+}
 
 function layers() {
   const g = state.grid, y = state.year, k = state.step, b = state.base, L = state.meta.ltd[y];
   const ltdSet = new Set(L && state.showLtd ? L.ccs : []);
-  const own = (f) => state.region === "us" ? !f.properties.adm0_a3 : ["AB", "SK", "MB"].includes(f.properties.postal);
   const out = [
-    new GeoJsonLayer({ id: "prov-" + state.region, data: b.provinces, stroked: false, filled: true, getFillColor: (f) => own(f) ? [221, 228, 228, 255] : [236, 240, 240, 255] }),
+    new GeoJsonLayer({ id: "prov-" + state.region, data: b.provinces, stroked: false, filled: true, getFillColor: (f) => land(f) ? [221, 228, 228, 255] : [236, 240, 240, 255] }),
     new GeoJsonLayer({ id: "lakes", data: b.lakes, filled: true, stroked: false, getFillColor: [189, 209, 220, 255] }),
     new GeoJsonLayer({ id: "rivers", data: b.rivers, stroked: true, filled: false, getLineColor: [166, 191, 204, 200], lineWidthMinPixels: 0.8 }),
     new PolygonLayer({ id: "cells-" + state.region, data: g.polys, getPolygon: (d) => d, pickable: true, stroked: false,
-      getFillColor: (d, { index }) => {
-        if (index === state.hover && index !== state.selected) return [21, 32, 27, 255];
-        return state.mode === "poor" && k < FINAL ? pcolour(fcv(y, k, 6, index)) : colour(fcv(y, k, 0, index));
-      },
+      getFillColor: (d, { index }) => cellColour(index),
       updateTriggers: { getFillColor: [y, k, state.hover, state.selected, state.mode] }, transitions: { getFillColor: 450 } }),
     new GeoJsonLayer({ id: "ltd", visible: state.region === "ca", data: b.ccs, stroked: true, filled: false,
       getLineColor: (f) => ltdSet.has(f.properties.i) ? [21, 32, 27, 70] : [0, 0, 0, 0],
       lineWidthMinPixels: 0.8, updateTriggers: { getLineColor: [y, state.showLtd] } }),
     new PolygonLayer({ id: "picked", data: state.selected >= 0 ? [g.polys[state.selected]] : [], getPolygon: (d) => d, filled: false, stroked: true, getLineColor: [21, 32, 27, 255], lineWidthMinPixels: 3.5 }),
-    new GeoJsonLayer({ id: "prov-lines-" + state.region, data: b.provinces, stroked: true, filled: false, getLineColor: (f) => own(f) ? [70, 84, 78, 230] : [150, 163, 158, 160], lineWidthMinPixels: 1.1 }),
-    new TextLayer({ id: "places-" + state.region, visible: params.get("labels") !== "0", data: state.meta.towns || b.places.features.filter((f) => TOWNS.has(f.properties.name) && (innerWidth > 900 || BIG.has(f.properties.name))),
-      getPosition: (f) => f.xy || f.geometry.coordinates, getText: (f) => f.name || f.properties.name.replace("Grand Prairie", "Grande Prairie"), getSize: 14, getColor: [21, 32, 27, 255],
+    new GeoJsonLayer({ id: "prov-lines-" + state.region, data: b.provinces, stroked: true, filled: false, getLineColor: (f) => land(f) ? [70, 84, 78, 230] : [150, 163, 158, 160], lineWidthMinPixels: 1.1 }),
+    new TextLayer({ id: "places-" + state.region, data: towns(),
+      getPosition: (t) => t.xy, getText: (t) => t.name, getSize: 14, getColor: [21, 32, 27, 255],
       fontFamily: "Libre Franklin, sans-serif", fontWeight: 600, getTextAnchor: "middle", outlineWidth: 5, outlineColor: [255, 255, 255, 235],
       fontSettings: { sdf: true, fontSize: 96, buffer: 14, radius: 22, cutoff: 0.22, smoothing: 0.12 } }),
     new TextLayer({ id: "ranch", data: state.touring && state.selected >= 0 ? [[g.lon[state.selected], g.lat[state.selected]]] : [], getPosition: (d) => d, getText: () => "The ranch", getSize: 17, getColor: [21, 32, 27, 255], getPixelOffset: [0, -26],
@@ -281,7 +292,7 @@ function layers() {
   ];
   return out;
 }
-export function render() { if (deckgl) deckgl.setProps({ layers: layers() }); }
+export function render() { if (deckgl) deckgl.setProps({ layers: layers() }); else if (flat) flat.redraw(); }
 
 function tip(i, x, y) {
   const el = document.getElementById("tip");
@@ -321,6 +332,7 @@ let nudge = 0;
 export function flyTo(lon, lat, zoom, ms = 1000) {
   nudge = 1e-9 - nudge; lon += nudge;                             // deck.gl ignores a view equal to the last one it was given, even after a drag
   view = { ...view, longitude: lon, latitude: lat, zoom };
+  if (flat) return flat.look(view);
   deckgl.setProps({ initialViewState: { longitude: lon, latitude: lat, zoom, minZoom: 3, maxZoom: 10, ...(ms ? { transitionDuration: ms, transitionInterpolator: new deck.FlyToInterpolator() } : {}) } });
 }
 

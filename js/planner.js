@@ -3,7 +3,7 @@ const AU = 1.3, KG_AUM = 354, HAY_DM = 0.85, WEAN = 0.3, CWT = 14;   // sources 
 const LEFT = [4.5, 4, 3.5, 3, 0];                                      // grazing months left to 31 October, by forecast date
 export const newHerd = () => ({ cows: 200, cull: 10, wean: true, hay: 225 });
 const mapHerd = newHerd();                                             // the map's planner keeps its herd from one pasture to the next
-const TAKES = { cows: "10 to 5,000 cow-calf pairs", hay: "a hay price of $50 to $600" };
+const TAKES = { cows: "a whole number of pairs, 10 to 5,000", hay: "a hay price of $50 to $600" };
 let prices;
 
 export async function loadPrices() { if (!prices) prices = await (await fetch("data/prices.json")).json(); return prices; }
@@ -43,7 +43,7 @@ export function mountPlanner(el, c, herd = mapHerd) {   // c: { p, lo, step, yea
       </ul>`;
     if (a.short >= 1) out.innerHTML += `<p class="pl-price">At the low end of the range, ${n0(b.hay)} t of hay to book.${gain != null && a.sold ? ` ${c.prov} cull cows brought $${q[0].toFixed(0)} per cwt in July ${c.year} and $${q[1].toFixed(0)} in October-November, ${usd(Math.abs(gain))} ${gain >= 0 ? "more" : "less"} for these ${a.sold} cows in July.` : ""}</p>`;
   };
-  const fits = (i) => i.value !== "" && +i.value >= +i.min && +i.value <= +i.max, numbers = [...el.querySelectorAll('input[type="number"]')];
+  const fits = (i) => i.value !== "" && +i.value >= +i.min && +i.value <= +i.max && (i.dataset.k !== "cows" || Number.isInteger(+i.value)), numbers = [...el.querySelectorAll('input[type="number"]')];
   const refuse = (i) => { i.setAttribute("aria-invalid", true); out.innerHTML = `<p class="pl-big"><strong>Enter ${TAKES[i.dataset.k]}</strong></p>`; };
   let wait;                                                              // a number half typed is left alone for a moment
   el.querySelectorAll("[data-k]").forEach((i) => i.addEventListener("input", () => {
